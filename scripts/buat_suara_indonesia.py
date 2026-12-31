@@ -1,8 +1,8 @@
 """Buat suara Indonesia (A-Z, angka, penjumlahan, kalimat) dengan Supertonic 3, lalu periksa dengan Whisper.
 Perlu: pip install supertonic faster-whisper
-PERHATIAN: huruf/A, huruf/W, angka/6, dan tambah/3-3-jawab sudah diperbaiki terpisah karena mesin membaca
+PERHATIAN: huruf/A, huruf/W, angka/6, tambah/3-3-jawab, dan tambah/4-2-jawab sudah diperbaiki terpisah karena mesin membaca
 e pepet (apel, wortel, enam) sebagai "é". Jangan timpa berkas itu.
-Trik e pepet: sintesis dengan lang='ro' dan huruf ă, misalnya "Apăl." (dipakai untuk huruf/A). Whisper tidak bisa membedakan kedua bunyi e.
+Trik e pepet: sintesis dengan lang='ro' dan huruf ă, misalnya "Apăl." (dipakai untuk huruf/A). "enam" dibuat utuh dengan lang='ro' dan "Înam." (bukan disambung; sambungan terdengar janggal). Whisper tidak bisa membedakan kedua bunyi e.
 Pakai: python scripts/buat_suara_indonesia.py <folder_keluaran> [suara] [folder_model] [saringan_regex]
 """
 import sys, re, pathlib, difflib, random
