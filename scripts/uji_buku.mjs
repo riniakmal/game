@@ -4,7 +4,7 @@ const [url, out] = process.argv.slice(2), tidur = (ms) => new Promise((r) => set
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--mute-audio'] });
 await Promise.all([[390, 844], [360, 640], [780, 360], [1280, 720]].map(async ([width, height]) => {
   const p = await (await b.createBrowserContext()).newPage(), galat = [], n = `${width}x${height}`; p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && galat.push(m.text())); p.on('response', (r) => { if (r.url().includes('/audio/') && !/audio|octet/.test(r.headers()['content-type'] ?? '')) galat.push(`bukan suara: ${r.url()}`); });
-  await p.setViewport({ width, height, hasTouch: true }); await p.goto(url); await p.waitForSelector('.iqro');
+  await p.setViewport({ width, height, hasTouch: true }); await p.goto(`${url}#sekolah`); await p.waitForSelector('.iqro');
   await p.evaluate(() => { window.__p = []; window.__o = 0; const a = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...x) { if (this.buffer.duration > 0.2) window.__p.push([performance.now(), document.querySelector('.huruf.aktif')?.dataset.u]); return a.apply(this, x); }; const o = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...x) { window.__o++; return o.apply(this, x); }; });
   await p.click('.iqro'); const jilid = await p.$$eval('[data-j]:not([disabled])', (e) => e.length); let hal = 0; const lebar = [], sempit = [];
   for (let j = 0; j < jilid; j++) {

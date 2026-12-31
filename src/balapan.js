@@ -68,7 +68,7 @@ export class Balapan {
     this.r.setAnimationLoop((now) => {
       const mentah = (now - lalu) / 1000; lalu = now;
       // Perangkat pelan: turunkan resolusi supaya tetap lancar.
-      if ((this.mode === 'main' || this.mini || this.luar) && mentah < 0.3) { lambat = Math.max(0, lambat + (mentah > 0.027 ? 1 : -1)); if (lambat > 90 && this.r.getPixelRatio() > 1) { this.r.setPixelRatio(1); lambat = 0; } }
+      if ((this.mode === 'main' || this.mini || this.luar) && mentah < 0.3) { lambat = Math.max(0, lambat + (mentah > 0.027 ? 1 : -1)); if (lambat > 90 && this.r.getPixelRatio() > 1) { this.r.setPixelRatio(1); lambat = 0; } else if (lambat > 90 && this.luar?.hemat) { this.luar.hemat(); lambat = 0; } }
       if (this.luar) { this.luar.langkah(Math.min(mentah, 0.05)); this.r.render(this.luar.scene, this.luar.kam); return; } // mode mobil memakai panggung sendiri
       if (!this.jeda) this.langkah(Math.min(mentah, 0.05));
       this.r.render(this.scene, this.kam);

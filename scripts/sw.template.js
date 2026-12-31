@@ -1,6 +1,6 @@
 // Dibuat otomatis saat build (lihat vite.config.js). Menyimpan seluruh game supaya bisa dimainkan tanpa internet.
 const BERKAS = __BERKAS__; // jalur -> sidik isi
-const NAMA = 'balap-pintar', nanti = (f) => f.startsWith('mobil/'), kunci = (f) => new URL(`${f}?r=${BERKAS[f]}`, self.registration.scope).href;
+const NAMA = 'balap-pintar', nanti = (f) => f.startsWith('mobil/') && !/kota|sedan/.test(f), kunci = (f) => new URL(`${f}?r=${BERKAS[f]}`, self.registration.scope).href;
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(NAMA), ada = new Set((await c.keys()).map((r) => r.url)), antre = Object.keys(BERKAS).filter((f) => !nanti(f) && !ada.has(kunci(f)));

@@ -27,7 +27,7 @@ let layar = '', sesi = 0, ulangiSoal = null, hening = false; // hening: tanpa mu
 
 /** Satu langkah riwayat, supaya tombol kembali HP tidak langsung menutup game. */
 const jagaKembali = () => { if (!history.state?.jaga) history.pushState({ jaga: 1 }, ''); };
-function tampil(nama, html) { layar = nama; if (nama !== 'beranda') jagaKembali(); suasanaMusik(nama === 'main' ? 'main' : 'menu'); if ((nama === 'buku') !== hening) { hening = nama === 'buku'; aturMusik(data.musik && !hening); } ui.className = nama; ui.innerHTML = html; }
+function tampil(nama, html) { layar = nama; if (nama !== 'beranda') jagaKembali(); if (['rak', 'buku', 'level', 'kenalan', 'main', 'hasil', 'lap'].includes(nama)) keluarKelas(); suasanaMusik(nama === 'main' ? 'main' : 'menu'); if ((nama === 'buku') !== hening) { hening = nama === 'buku'; aturMusik(data.musik && !hening); } ui.className = nama; ui.innerHTML = html; }
 const $ = (s) => ui.querySelector(s);
 const klik = (s, f) => ui.querySelectorAll(s).forEach((e) => e.addEventListener('click', () => { bangunkan(); efek.klik(); f(e); }));
 const label = (i) => `<span ${i.arab ? 'class="arab" lang="ar" dir="rtl"' : ''}>${i.label}</span>`;
@@ -37,42 +37,41 @@ const tombolMusik = () => `<button class="bulat musik" aria-label="Musik" aria-p
 const pasangMusik = () => klik('.musik', (e) => { data.musik = !data.musik; simpan(); aturMusik(data.musik); e.outerHTML = tombolMusik(); pasangMusik(); });
 const kembali = '<button class="bulat kembali" aria-label="Kembali">‹</button>';
 
-function beranda() {
+// Dunia terbuka dan garasi ada di berkas terpisah; belajar tetap bisa kalau berkas itu gagal dimuat.
+const dunia = () => import('./mobil/index.js'), alat = () => ({ ui, game, tampil, klik, data, simpan, beranda, sekolah, efek, ucapkan, kalimat, bangunkan, koin, tombolMusik, pasangMusik, tentang, gerbangOrtu, bisaPasang, pasang });
+let dariDunia = false; // keluar dari sekolah kembali ke pintu sekolah, atau ke layar awal
+async function beranda() {
   if (adaVersiBaru()) return location.reload(); // pembaruan dipasang di sela permainan, tidak pernah di tengahnya
-  sesi++; diam(); game.keMenu(); game.pakaiKart(data.karakter, data.warna);
-  tampil('beranda', `
-    ${koin()}<button class="bulat info" aria-label="Tentang">i</button><button class="ortu">Orang tua</button>${tombolMusik()}<button class="pasang" ${bisaPasang() ? '' : 'hidden'}>Pasang</button>
-    <h1>Balap<br><em>Pintar</em></h1>
-    <section class="panel">
-      <div class="baris siapa">
-        ${[['hasan', 'Hasan'], ['hana', 'Hana']].map(([k, n]) => `<button data-k="${k}" aria-pressed="${data.karakter === k}"><i class="${k}"></i>${n}</button>`).join('')}
-      </div>
-      <div class="baris cat">
-        ${WARNA.map(([w, h]) => { const buka = !h || data.punya.includes(w); return `<button data-w="${w}" data-h="${h}" style="--w:${w}" aria-pressed="${data.warna === w}" aria-label="Warna mobil${buka ? '' : `, ${h} koin`}" class="${buka ? '' : 'kunci'}">${buka ? '' : h}</button>`; }).join('')}
-      </div>
+  const s = ++sesi; diam(); game.keMenu(); dariDunia = false;
+  try { const m = await dunia(); if (s === sesi) await m.bukaBeranda(alat()); } catch (e) { console.warn('Dunia gagal dibuka', e); if (s === sesi) sekolah(); }
+}
+
+/** Ruang kelas: pilih pelajaran. masuk = baru datang dari dunia atau layar awal. */
+function sekolah(masuk) {
+  if (typeof masuk === 'boolean') dariDunia = masuk; const s = ++sesi; diam(); game.keMenu(); game.pakaiKart(data.karakter, data.warna);
+  tampil('sekolah', `${kembali}${koin()}
+    <section class="panel"><h2>Mau belajar apa?</h2>
       <button class="iqro" aria-label="Belajar Iqro"><span class="ikon arab" aria-hidden="true">إِقْ</span>Belajar Iqro</button>
-      <button class="garasi-mobil"><svg viewBox="0 0 64 32" aria-hidden="true"><path d="M3 22v-6q0-3 4-3.500l8-1 8-7q2-1.500 5-1.500h12q4 0 7 3l6 6 5 1.500q3 1 3 4V22z" fill="#e8432f"/><path d="M20 11.500l6-5q1-.8 3-.8h3v5.800zM36 5.700h4q2.500 0 4.500 2l4 3.800H36z" fill="#dff3fb"/><circle cx="16" cy="23" r="6.500" fill="#17233f"/><circle cx="16" cy="23" r="2.800" fill="#fff"/><circle cx="48" cy="23" r="6.500" fill="#17233f"/><circle cx="48" cy="23" r="2.800" fill="#fff"/></svg>Garasi Mobil</button>
       <div class="topik">
         ${Object.entries(TOPIK).map(([k, t]) => `<button data-t="${k}" style="--w:${t.warna}"><span class="ikon ${k === 'hijaiyah' ? 'arab' : ''}">${t.ikon}</span>${t.nama}</button>`).join('')}
       </div>
+      <p class="ket-cat">Warna mobil balap</p><div class="baris cat">
+        ${WARNA.map(([w, h]) => { const buka = !h || data.punya.includes(w); return `<button data-w="${w}" data-h="${h}" style="--w:${w}" aria-pressed="${data.warna === w}" aria-label="Warna mobil${buka ? '' : `, ${h} koin`}" class="${buka ? '' : 'kunci'}">${buka ? '' : h}</button>`; }).join('')}
+      </div>
     </section>`);
-  klik('[data-k]', (e) => { data.karakter = e.dataset.k; simpan(); beranda(); });
   klik('[data-w]', (e) => {
     const { w, h } = e.dataset;
     if (e.classList.contains('kunci')) {
       if (data.koin < +h) { e.classList.remove('goyang'); void e.offsetWidth; e.classList.add('goyang'); efek.salah(); return; }
       data.koin -= +h; data.punya = [...data.punya, w]; efek.menang();
     }
-    data.warna = w; simpan(); beranda();
+    data.warna = w; simpan(); sekolah();
   });
-  klik('.pasang', async () => { if (!(await pasang())) tentang(); });
-  klik('.info', tentang); klik('.ortu', gerbangOrtu); pasangMusik();
-  klik('[data-t]', (e) => pilihLevel(e.dataset.t)); klik('.iqro', rakBuku); klik('.garasi-mobil', keGarasi);
+  klik('[data-t]', (e) => pilihLevel(e.dataset.t)); klik('.iqro', rakBuku); klik('.kembali', () => { if (!dariDunia) return beranda(); sesi++; dunia().then((m) => m.bukaDunia(alat(), 'sekolah')); });
+  dunia().then((m) => m.latarKelas(alat(), () => s === sesi && layar === 'sekolah')).catch(() => {}); if (typeof masuk === 'boolean' && navigator.userActivation?.hasBeenActive) ucapkan({ audio: 'audio/mobil/pilih-pelajaran.mp3' });
 }
-async function keGarasi() {
-  try { const m = await import('./mobil/index.js'); if (layar !== 'beranda') return; diam(); await m.bukaGarasi({ ui, game, tampil, klik, data, simpan, beranda, efek, ucapkan, kalimat, bangunkan }); }
-  catch (e) { console.warn('Garasi gagal dibuka', e); }
-}
+/** Pelajaran memakai panggung kartun sendiri. */
+function keluarKelas() { if (game.luar) dunia().then((m) => { if (layar !== 'sekolah' && layar !== 'beranda') m.tutupMobil(); }); }
 
 function tentang() {
   const d = document.createElement('div'); d.className = 'tirai';
@@ -80,8 +79,10 @@ function tentang() {
     <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting. Huruf mati dan tanwin: dataset "makharij-huruf" oleh mark-muhammad, lisensi MIT. Ayat: bacaan Atcovi di Wikimedia Commons, bebas dipakai (CC0); teks ayat dari Al-Qur’an Kemenag.</p>
     <p><b>Belajar Iqro:</b> urutan belajarnya mengikuti metode Iqro’ karya KH. As’ad Humam (AMM Yogyakarta). Halaman latihannya disusun sendiri; ini bukan buku resmi terbitan AMM.</p>
     <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3 dan Chatterbox, bukan suara orang.</p>
-    <p><b>Peta Ciburial:</b> jalan dan bangunan © kontributor <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL); tinggi tanah dari Terrain Tiles (SRTM, NASA/USGS, dan sumber lain). Pom bensin, bengkel, toko, dan lapangan lompat ditambahkan untuk permainan.</p>
+    <p><b>Peta Ciburial:</b> jalan dan bangunan © kontributor <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL); tinggi tanah dari Terrain Tiles (SRTM, NASA/USGS, dan sumber lain). Rumah, sekolah, pom bensin, bengkel, toko, dan lapangan lompat ditambahkan untuk permainan.</p>
     <p><b>Mobil dan motor 3D:</b> karya Daniel Zhabotinsky, ProPolyModels, agungkuncoro13021986, 3d.tech, e-restrepo1114, TiqKai, Bandit.545 (Sketchfab), serta Eric Chadwick, DGG, dan Unity Fan (Khronos glTF Sample Assets), lisensi CC BY 4.0, telah diubah. <a href="mobil/KREDIT.txt" target="_blank" rel="noopener">Daftar lengkap</a>. Tidak ada hubungan dengan merek mana pun.</p>
+    <p><b>Orang 3D:</b> Microsoft Rocketbox, lisensi MIT, telah diubah. <a href="orang/LISENSI-ROCKETBOX.txt" target="_blank" rel="noopener">Lisensi</a>. Helm: amboakara dan zeleniy89 (Sketchfab), CC BY 4.0, telah diubah. <a href="orang/LISENSI-HELM.txt" target="_blank" rel="noopener">Rincian</a>.</p>
+    <p><b>Foto permukaan jalan, tanah, dan dinding:</b> Poly Haven, bebas dipakai (CC0). <a href="dunia/LISENSI.txt" target="_blank" rel="noopener">Rincian</a>.</p>
     ${terpasang() ? '' : `<p><b>Pasang di HP:</b> ${apel ? 'di Safari, sentuh tombol Bagikan, lalu “Tambahkan ke Layar Utama”.' : 'buka menu browser, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.'} Setelah itu game bisa dimainkan tanpa internet.</p>`}
     <button class="utama tutup">Tutup</button></div>`;
   ui.append(d); klik('.tutup', () => d.remove());
@@ -92,7 +93,7 @@ function rakBuku() {
   sesi++; diam(); game.keMenu(); const b = data.buku ?? {};
   tampil('rak', `${kembali}<section class="panel" style="--w:#0d7f72"><h2>Belajar Iqro</h2>
     <div class="peta">${JILID.map((j, n) => `<button data-j="${n}" ${j.hal ? '' : 'disabled'}><strong>${j.nama}</strong><small>${j.ket}</small><small class="sampai">${!j.hal ? 'Segera hadir' : b[n] ? `Halaman ${b[n] + 1} dari ${j.hal.length}` : `${j.hal.length} halaman`}</small></button>`).join('')}</div></section>`);
-  klik('.kembali', beranda); klik('[data-j]', (e) => bukaBuku(+e.dataset.j, b[e.dataset.j] ?? 0));
+  klik('.kembali', sekolah); klik('[data-j]', (e) => bukaBuku(+e.dataset.j, b[e.dataset.j] ?? 0));
 }
 /** Kecilkan huruf satu halaman sampai baris terlebar muat; semua baris tetap sama besar. */
 function muatkan() {
@@ -160,7 +161,7 @@ function pilihLevel(t, bag = bagianAktif[t] ?? 0) {
         return `<button data-i="${i}" ${buka ? '' : 'disabled'} aria-label="Level ${T.bagian ? i - T.level.findIndex((x) => x.bagian === bag) + 1 : i + 1}${buka ? '' : ', terkunci'}"><strong ${l.baru[0].arab ? 'class="arab" dir="rtl"' : ''}>${buka ? l.judul : '🔒'}</strong><span class="bintang">${bintang(b[i] || 0)}</span></button>`;
       }).join('')}</div>
     </section>`);
-  klik('.kembali', beranda);
+  klik('.kembali', sekolah);
   klik('[data-b]', (e) => pilihLevel(t, +e.dataset.b));
   klik('[data-i]', (e) => kenalan(t, +e.dataset.i));
 }
@@ -262,11 +263,11 @@ function jeda(t, i, jenis) {
   if (layar !== 'main' || game.jeda) return;
   game.jeda = true; diam();
   const d = document.createElement('div'); d.className = 'tirai';
-  d.innerHTML = tombolMusik() + '<div class="panel"><h2>Istirahat dulu</h2><button class="utama lanjut">Lanjut main</button><button class="kedua ulang">Ulang dari awal</button><button class="kedua rumah">Ke beranda</button></div>';
+  d.innerHTML = tombolMusik() + '<div class="panel"><h2>Istirahat dulu</h2><button class="utama lanjut">Lanjut main</button><button class="kedua ulang">Ulang dari awal</button><button class="kedua rumah">Kembali ke kelas</button></div>';
   ui.append(d); d.querySelector('.lanjut').focus(); pasangMusik();
   klik('.lanjut', () => { d.remove(); game.jeda = false; });
   klik('.ulang', () => { game.keMenu(); bermain(t, i, jenis); });
-  klik('.rumah', beranda);
+  klik('.rumah', sekolah);
 }
 
 function hasil(t, i, { salah, posisi }, jenis) {
@@ -278,10 +279,10 @@ function hasil(t, i, { salah, posisi }, jenis) {
     <h2>Alhamdulillah!</h2><div class="bintang besar">${bintang(n)}</div>
     <p>${posisi ? `Juara ${posisi} &nbsp;·&nbsp; ` : ''}+${dapat} koin</p>
     <button class="utama">${lanjut ? 'Level berikutnya' : 'Pilih level'}</button>
-    <div class="baris"><button class="kedua lagi">Main lagi</button><button class="kedua rumah">Beranda</button></div></section>`);
+    <div class="baris"><button class="kedua lagi">Main lagi</button><button class="kedua rumah">Kelas</button></div></section>`);
   klik('.utama', () => { sesi++; game.keMenu(); lanjut ? kenalan(t, i + 1) : pilihLevel(t); });
   klik('.lagi', () => { game.keMenu(); bermain(t, i, jenis); });
-  klik('.rumah', beranda);
+  klik('.rumah', sekolah);
 }
 
 // Kendali: sentuh kiri / tengah / kanan layar, atau tombol panah.
@@ -304,10 +305,11 @@ addEventListener('popstate', () => {
   const tirai = $('.tirai');
   if (tirai) { const t = tirai.querySelector('.tutup, .batal'); if (t) t.click(); else jagaKembali(); }
   else if (layar === 'main') { $('.jeda').click(); jagaKembali(); }
+  else if (layar === 'dunia') { const t = $('.lembar-kota .tutup'); (t ?? $('.henti')).click(); jagaKembali(); }
   else if (layar !== 'beranda') ($('.kembali') ?? $('.tutup-laporan') ?? $('.rumah'))?.click();
 });
 
 // Beranda tidak digambar ulang di sini: kabar dari browser bisa datang tepat saat anak mengetuk tombol.
-siapkanAplikasi(() => { if (layar !== 'beranda') return; $('.pasang').hidden = !bisaPasang(); if (adaVersiBaru() && !$('.tirai')) beranda(); });
-beranda();
+siapkanAplikasi(() => { if (layar !== 'beranda') return; const t = $('.pasang'); if (t) t.hidden = !bisaPasang(); if (adaVersiBaru() && !$('.tirai')) beranda(); });
+location.hash === '#sekolah' ? sekolah(false) : beranda();
 if (import.meta.env.DEV) window.__uji = { game, get data() { return data; } };

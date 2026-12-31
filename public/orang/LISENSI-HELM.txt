@@ -1,0 +1,14 @@
+Model helm di berkas helm.bin
+
+1. "Astra Ordinary Helmet" oleh amboakara
+   Sumber : https://sketchfab.com/3d-models/astra-ordinary-helmet-a38d42f2a49540789da33af411842cd5
+   Lisensi: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+2. "motorcycle helmet classic" oleh zeleniy89
+   Sumber : https://sketchfab.com/3d-models/motorcycle-helmet-classic-a4d4ef2f17c843828cf24d538a9edbd3
+   Lisensi: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+Perubahan yang dilakukan: latar studio, busa dalam, ventilasi, dan tali dibuang; bentuk disederhanakan
+supaya ringan; warna diganti; ukuran disesuaikan dengan kepala tokoh.
+Pembuat asli tidak terlibat dalam permainan ini dan tidak menyatakan dukungan.
+Berkas ini harus ikut diunggah bersama helm.bin.

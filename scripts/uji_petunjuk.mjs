@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer-core';
 const [url, out] = process.argv.slice(2), tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--mute-audio'] });
-const buka = async (w, h) => { const p = await (await b.createBrowserContext()).newPage(); p.galat = []; p.on('pageerror', (e) => p.galat.push(e.message)); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && p.galat.push(m.text())); await p.setViewport({ width: w, height: h }); await p.goto(url); return p; };
+const buka = async (w, h) => { const p = await (await b.createBrowserContext()).newPage(); p.galat = []; p.on('pageerror', (e) => p.galat.push(e.message)); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && p.galat.push(m.text())); await p.setViewport({ width: w, height: h }); await p.goto(`${url}#sekolah`); return p; };
 async function tangan([g, w, h, t, bag]) {
   const p = await buka(w, h), n = `${g} ${w}x${h}`, cek = (x, ok) => console.log(ok ? 'OK   ' : 'GAGAL', n, x);
   await p.evaluate(() => { window.__putar = []; const a = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...x) { if (this.buffer.duration > 0.2) window.__putar.push(+this.buffer.duration.toFixed(2)); /* yang lebih pendek: perkusi musik */ return a.apply(this, x); }; });

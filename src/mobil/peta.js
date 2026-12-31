@@ -17,19 +17,31 @@ export class Peta {
   garis(x, r, lebar) { if (!r || r.length < 2) return; for (const [w, l] of [['#ffffff', lebar * 1.7], ['#1e6fd9', lebar]]) { x.beginPath(); r.forEach((p, k) => x[k ? 'lineTo' : 'moveTo'](this.px(p[0]), this.pz(p[2]))); x.strokeStyle = w; x.lineWidth = l; x.lineCap = x.lineJoin = 'round'; x.stroke(); } }
   /** Peta kecil bulat; arah mobil selalu ke atas. */
   kecil(kv, B) {
-    const n = kv.width, x = kv.getContext('2d'), s = n / 150; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#b9d68a'; x.fillRect(0, 0, n, n); x.translate(n / 2, n * 0.6); x.rotate(B.yaw); x.scale(s, s); const X = this.px(B.x), Z = this.pz(B.z); x.translate(-X, -Z); const a = Math.max(0, X - 110), b = Math.max(0, Z - 110), c = Math.min(this.w, X + 110), d = Math.min(this.h, Z + 110); if (c > a && d > b) x.drawImage(this.dasar, a, b, c - a, d - b, a, b, c - a, d - b); const T = B.tujuan; if (T) this.garis(x, B.sisaRute, 4);
-    const titik = (px, pz, isi, w, r = 9) => { const e = Math.hypot(px - X, pz - Z), k = Math.min(1, 60 / (e || 1)); if (k < 1 && !w.tepi) return; x.save(); x.translate(X + (px - X) * k, Z + (pz - Z) * k); x.rotate(-B.yaw); x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = w.w; x.fill(); x.font = `${r * 1.25}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(isi, 0, 0.6); x.restore(); };
+    const n = kv.width, x = kv.getContext('2d'), s = n / 150; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#1b2620'; x.fillRect(0, 0, n, n); x.translate(n / 2, n * 0.6); x.rotate(B.ku.yaw); x.scale(s, s); const X = this.px(B.ku.x), Z = this.pz(B.ku.z); x.translate(-X, -Z); const a = Math.max(0, X - 110), b = Math.max(0, Z - 110), c = Math.min(this.w, X + 110), d = Math.min(this.h, Z + 110); if (c > a && d > b) x.drawImage(this.dasar, a, b, c - a, d - b, a, b, c - a, d - b); const T = B.tujuan; if (T) this.garis(x, B.sisaRute, 4);
+    const titik = (px, pz, isi, w, r = 9) => { const e = Math.hypot(px - X, pz - Z), k = Math.min(1, 60 / (e || 1)); if (k < 1 && !w.tepi) return; x.save(); x.translate(X + (px - X) * k, Z + (pz - Z) * k); x.rotate(-B.ku.yaw); x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = w.w; x.fill(); x.font = `${r * 1.25}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(isi, 0, 0.6); x.restore(); };
     for (const t of this.T.daftar) titik(this.px(t.lx), this.pz(t.lz), t.ikon, { w: '#ffffff' }); if (T) titik(this.px(T.x), this.pz(T.z), T.ikon ?? '★', { w: '#ffd23f', tepi: true }, 11);
     x.setTransform(1, 0, 0, 1, n / 2, n * 0.6); x.scale(s, s); x.beginPath(); x.moveTo(0, -10); x.lineTo(7.5, 8); x.lineTo(0, 4.5); x.lineTo(-7.5, 8); x.closePath(); x.fillStyle = '#e8432f'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke();
   }
   /** Peta penuh beserta jalurnya. */
-  penuh(kv, B, rute) { const x = kv.getContext('2d'); kv.width = this.w; kv.height = this.h; x.drawImage(this.dasar, 0, 0); this.garis(x, rute, 12); const X = this.px(B.x), Z = this.pz(B.z); x.translate(X, Z); x.rotate(-B.yaw); x.scale(3.4, 3.4); x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(0, 4.5); x.lineTo(-8, 8); x.closePath(); x.fillStyle = '#e8432f'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); }
+  penuh(kv, B, rute) { const x = kv.getContext('2d'); kv.width = this.w; kv.height = this.h; x.drawImage(this.dasar, 0, 0); this.garis(x, rute, 12); const X = this.px(B.ku.x), Z = this.pz(B.ku.z); x.translate(X, Z); x.rotate(-B.ku.yaw); x.scale(3.4, 3.4); x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(0, 4.5); x.lineTo(-8, 8); x.closePath(); x.fillStyle = '#e8432f'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); }
 }
 
 /** Jalur sebagai titik-titik [x, y, z] dari tempat pemain ke tujuan. */
-export function jalur(D, x, z, tujuan) { const { sx, sy, sz } = D.P, i = D.simpulDekat(x, z), r = D.rute(i, tujuan.i).map((k) => [sx[k], sy[k], sz[k]]); if (Math.hypot(tujuan.x - sx[tujuan.i], tujuan.z - sz[tujuan.i]) > 3) r.push([tujuan.x, D.tinggi(tujuan.x, tujuan.z), tujuan.z]); return r; }
+export function jalur(D, x, z, tujuan) {
+  const { sx, sy, sz } = D.P, l = D.P.lots.find((q) => Math.abs((x - q.x) * q.c + (z - q.z) * q.s) < q.w / 2 && Math.abs(-(x - q.x) * q.s + (z - q.z) * q.c) < q.d / 2 + 1), awal = []; if (l) { const batas = l.w < 30 ? 3.5 : 4, u = Math.max(-batas, Math.min(batas, (x - l.x) * l.c + (z - l.z) * l.s)), v = l.d / 2 + 2; [x, z] = [l.x + u * l.c - v * l.s, l.z + u * l.s + v * l.c]; awal.push([x, D.tinggi(x, z), z]); } // dari dalam halaman: lewat gerbangnya dulu
+  const r = D.rute(D.simpulDekat(x, z), tujuan.i).map((k) => [sx[k], sy[k], sz[k]]); if (r.length > 1 && (r[0][0] - x) * (r[1][0] - r[0][0]) + (r[0][2] - z) * (r[1][2] - r[0][2]) < 0) r.shift(); // jangan mulai dengan mundur
+  r.unshift(...awal); if (Math.hypot(tujuan.x - sx[tujuan.i], tujuan.z - sz[tujuan.i]) > 3) r.push([tujuan.x, D.tinggi(tujuan.x, tujuan.z), tujuan.z]); return r;
+}
 const panjang = (r) => { let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i][0] - r[i - 1][0], r[i][2] - r[i - 1][2]); return s; };
 export const jarakRute = panjang;
+
+/** Belokan berikutnya pada sisa rute: { m, arah (derajat panah), kata }. */
+export function belokan(B) {
+  const r = B.sisaRute; if (!r || r.length < 2 || B.jarak < 25) return null; const T = []; for (let i = 1, s = 0; i < r.length && s < 420; i++) { const dx = r[i][0] - r[i - 1][0], dz = r[i][2] - r[i - 1][2], l = Math.hypot(dx, dz); if (l < 0.3) continue; T.push([s, s + l, Math.atan2(dx, -dz)]); s += l; } if (!T.length) return null; const di = (s) => (T.find((t) => s <= t[1]) ?? T[T.length - 1])[2], akhir = T[T.length - 1][1], beda = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  const a0 = beda(T[0][2], -B.ku.yaw); if (Math.abs(a0) > 2.2) return { m: 0, arah: 180, kata: 'Putar balik' };
+  for (let s = 0; s < akhir - 12; s += 4) { const b = beda(di(s + 15), di(Math.max(0, s - 5))); if (Math.abs(b) > 0.75) { let m = s; for (const t of T) if (t[0] >= s - 5 && t[0] <= s + 15 && Math.abs(beda(t[2], di(Math.max(0, s - 5)))) > 0.35) { m = t[0]; break; } return { m, arah: b > 0 ? 90 : -90, kata: b > 0 ? 'Belok kanan' : 'Belok kiri' }; } }
+  return { m: Math.min(akhir, B.jarak), arah: 0, kata: 'Lurus terus' };
+}
 
 /** Panah biru di permukaan jalan menuju B.tujuan. */
 export class Petunjuk {
@@ -39,10 +51,10 @@ export class Petunjuk {
     const t = new THREE.CylinderGeometry(1, 1, 1, 24, 1, true); this.tiang = new THREE.Mesh(t, new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false })); this.tiang.visible = false; B.scene.add(this.tiang); this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.v = new THREE.Vector3(); this.u = new THREE.Vector3(1, 1, 1.7);
   }
   setel(t) { const { B } = this; B.tujuan = t; B.sisaRute = null; B.jarak = 0; this.o.count = 0; this.tiang.visible = !!t; if (!t) return; this.hitung(); this.tiang.position.set(t.x, B.dunia.tinggi(t.x, t.z) + 6, t.z); this.tiang.scale.set(t.r ?? 3, 12, t.r ?? 3); }
-  hitung() { const { B } = this; this.r = jalur(B.dunia, B.x, B.z, B.tujuan); this.k = 0; this.tunda = 1.2; }
+  hitung() { const { B } = this; this.r = jalur(B.dunia, B.ku.x, B.ku.z, B.tujuan); this.k = 0; this.tunda = 1.2; }
   langkah(dt) {
-    const { B } = this, t = B.tujuan; if (!t) return; const r = this.r; this.tunda -= dt; let baik = [1e9, 0, 0]; for (let i = Math.max(0, this.k - 2); i < Math.min(r.length - 1, this.k + 14); i++) { const [ax, , az] = r[i], dx = r[i + 1][0] - ax, dz = r[i + 1][2] - az, l = dx * dx + dz * dz || 1, f = Math.max(0, Math.min(1, ((B.x - ax) * dx + (B.z - az) * dz) / l)), d = Math.hypot(ax + dx * f - B.x, az + dz * f - B.z); if (d < baik[0]) baik = [d, i, f]; }
-    const lurus = Math.hypot(t.x - B.x, t.z - B.z); if (r.length < 2 || baik[0] === 1e9) { B.sisaRute = [[B.x, B.y, B.z], [t.x, 0, t.z]]; B.jarak = lurus; this.o.count = 0; return; } if (baik[0] > 24 && this.tunda < 0) { this.hitung(); return; }
+    const { B } = this, t = B.tujuan; if (!t) return; const r = this.r; this.tunda -= dt; let baik = [1e9, 0, 0]; for (let i = Math.max(0, this.k - 2); i < Math.min(r.length - 1, this.k + 14); i++) { const [ax, , az] = r[i], dx = r[i + 1][0] - ax, dz = r[i + 1][2] - az, l = dx * dx + dz * dz || 1, f = Math.max(0, Math.min(1, ((B.ku.x - ax) * dx + (B.ku.z - az) * dz) / l)), d = Math.hypot(ax + dx * f - B.ku.x, az + dz * f - B.ku.z); if (d < baik[0]) baik = [d, i, f]; }
+    const lurus = Math.hypot(t.x - B.ku.x, t.z - B.ku.z); if (r.length < 2 || baik[0] === 1e9) { B.sisaRute = [[B.ku.x, B.ku.y, B.ku.z], [t.x, 0, t.z]]; B.jarak = lurus; this.o.count = 0; return; } if (baik[0] > 24 && this.tunda < 0) { this.hitung(); return; }
     this.k = baik[1]; const a = r[this.k], b = r[this.k + 1], p0 = a.map((v, i) => v + (b[i] - v) * baik[2]), sisa = B.sisaRute = [p0, ...r.slice(this.k + 1)]; B.jarak = Math.max(lurus, panjang(sisa)); let n = 0, s = 7 - (B.t * 5) % 6, i = 1, jalan = 0; while (n < this.n && i < sisa.length) { const p = sisa[i - 1], q = sisa[i], l = Math.hypot(q[0] - p[0], q[2] - p[2]); if (jalan + l < s || l < 0.01) { jalan += l; i++; continue; } const f = (s - jalan) / l, x = p[0] + (q[0] - p[0]) * f, z = p[2] + (q[2] - p[2]) * f; this.e.set(Math.atan2(q[1] - p[1], l), Math.atan2(-(q[0] - p[0]), -(q[2] - p[2])), 0); this.o.setMatrixAt(n++, this.m.compose(this.v.set(x, B.dunia.tinggi(x, z) + 0.1, z), this.q.setFromEuler(this.e), this.u)); s += 6; } this.o.count = n; this.o.instanceMatrix.needsUpdate = true; this.tiang.material.opacity = 0.26 + Math.sin(B.t * 4) * 0.1;
   }
 }

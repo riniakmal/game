@@ -8,7 +8,7 @@ async function jalan([n, width, height, topik, lv]) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage(), galat = [];
   p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && galat.push(m.text())); p.on('requestfailed', (r) => galat.push('GAGAL ' + r.url()));
   await p.setViewport({ width, height, hasTouch: n !== 'laptop', isMobile: n !== 'laptop' });
-  await p.goto(url);
+  await p.goto(`${url}#sekolah`);
   await p.evaluate((t) => { localStorage.setItem('balap-pintar-v1', JSON.stringify({ karakter: t === 'huruf' ? 'hana' : 'hasan', koin: 45, bintang: { [t]: [3, 2, 1, 1] } })); }, topik);
   await p.reload(); await tidur(2500);
   const foto = (x) => p.screenshot({ path: `${out}/${n}-${x}.png` });
@@ -40,7 +40,7 @@ async function jalan([n, width, height, topik, lv]) {
 }
 async function menu() {
   const p = await (await b.createBrowserContext()).newPage(), galat = []; p.on('pageerror', (e) => galat.push(e.message));
-  await p.setViewport({ width: 390, height: 844 }); await p.goto(url);
+  await p.setViewport({ width: 390, height: 844 }); await p.goto(`${url}#sekolah`);
   await p.evaluate(() => localStorage.setItem('balap-pintar-v1', JSON.stringify({ koin: 45, bintang: { angka: [3] } }))); await p.reload();
   const cek = (n, ok) => console.log(ok ? 'OK  ' : 'GAGAL', n), d = () => p.evaluate(() => JSON.parse(localStorage.getItem('balap-pintar-v1')));
   await p.click('[data-h="60"]'); cek('koin kurang tidak bisa beli', (await d()).koin === 45);

@@ -1,0 +1,86 @@
+import * as THREE from 'three';
+// Bahan permukaan dunia: foto CC0 dari Poly Haven (lihat public/dunia/LISENSI.txt), dipakai lewat larik tekstur supaya perintah gambar sedikit.
+export const LAP = { polos: -1, trotoar: 0, andesit: 1, genteng: 2, seng: 3, kayu: 4, beton: 5, lumut: 6, plester: 7 };
+export const uWaktu = { value: 0 };
+const alamat = (f) => `${import.meta.env.BASE_URL}dunia/${f}`;
+const gambar = async (f) => { const r = await fetch(alamat(f)); if (!r.ok) throw new Error(`${f} ${r.status}`); return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); };
+export const kecil = () => matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500;
+const linier = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+
+/** Potong gambar jadi lapisan-lapisan; rata = warna rata-rata tiap lapis (linier). */
+async function larik(f, kolom, n, N) {
+  const im = await gambar(f), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), d = new Uint8Array(N * N * 4 * n), a = im.width / kolom, rata = []; c.width = c.height = N;
+  for (let i = 0; i < n; i++) { g.clearRect(0, 0, N, N); g.drawImage(im, (i % kolom) * a, Math.floor(i / kolom) * a, a, a, 0, 0, N, N); const q = g.getImageData(0, 0, N, N).data; d.set(q, i * N * N * 4); const s = [0, 0, 0]; let m = 0; for (let k = 0; k < q.length; k += 4 * 37) { for (let e = 0; e < 3; e++) s[e] += linier(q[k + e] / 255); m++; } rata.push(new THREE.Vector3(...s.map((v) => v / m))); }
+  im.close(); const t = new THREE.DataArrayTexture(d, N, N, n); Object.assign(t, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); t.userData = { rata }; return t;
+}
+async function foto(f, srgb, an) { const t = new THREE.Texture(await gambar(f)); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; t.needsUpdate = true; return t; }
+/** Derau halus tanpa sambungan. */
+function derau(N = 256) {
+  const lapis = (f, s) => { let q = s; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, g = Float32Array.from({ length: f * f }, r), h = (t) => t * t * (3 - 2 * t); return (x, y) => { const u = x / N * f, v = y / N * f, i = u | 0, j = v | 0, a = h(u - i), b = h(v - j), p = (k, l) => g[(l % f) * f + (k % f)]; return (p(i, j) * (1 - a) + p(i + 1, j) * a) * (1 - b) + (p(i, j + 1) * (1 - a) + p(i + 1, j + 1) * a) * b; }; };
+  const A = lapis(5, 21), B = lapis(13, 22), C = lapis(37, 23), d = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) d.set([A(x, y) * 255, B(x, y) * 255, C(x, y) * 255, 255], (y * N + x) * 4);
+  const t = new THREE.DataTexture(d, N, N); Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true }); return t;
+}
+
+/** Tambahkan kode ke bahan Lambert, jadi cahaya, bayangan, dan kabut tetap dari three.js. */
+let nomor = 0;
+export function racik(m, { u = {}, pv = '', awal, v = '', pf = '', f = '', n = '', e = '' }) {
+  const kunci = `rc${nomor++}`; m.customProgramCacheKey = () => kunci;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u); if (awal) for (const [a, b] of awal) s.vertexShader = s.vertexShader.replace(a, b);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;\n${pv}`).replace('#include <project_vertex>', `#include <project_vertex>\n { vec4 q = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n vW = (modelMatrix * q).xyz; }\n${v}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;\nfloat acak(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n${pf}`).replace('#include <color_fragment>', `#include <color_fragment>\n${f}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${n}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${e}`);
+  }; return m;
+}
+
+/** Lembar daun, ranting pinus, daun pisang, dan kulit kayu dalam satu gambar. */
+function lembarPohon(kulit) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d', { willReadFrequently: true }); let q = 5; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1700; i++) { const t = i / 1700, a = r() * 6.28, d = Math.sqrt(r()) * 232 * (0.72 + 0.28 * Math.sin(a * 5 + 1) * Math.sin(a * 3)), x = 256 + Math.cos(a) * d, y = 256 + Math.sin(a) * d, v = (0.42 + t * 0.58) * (0.66 + 0.34 * r()) * (1.1 - y / 1100); g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = `rgb(${(104 + r() * 26) * v},${134 * v},${52 * v})`; g.beginPath(); g.ellipse(0, 0, 13 + r() * 6, 4.8 + r() * 2.6, 0, 0, 7); g.fill(); if (t > 0.6) { g.strokeStyle = 'rgba(214,228,160,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(12, 0); g.stroke(); } g.restore(); }
+  // Ranting pinus: 512..768, atas
+  g.lineCap = 'round'; for (let k = 0; k < 3; k++) for (let i = 0; i < 420; i++) { const t = r(), x = 522 + t * 236, s = r() < 0.5 ? -1 : 1, p = (1 - t * 0.75) * 92 * (0.4 + 0.6 * r()), v = 0.5 + r() * 0.6; g.strokeStyle = `rgb(${62 * v},${96 * v},${52 * v})`; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x, 128 + s * r() * 40 * (1 - t)); g.lineTo(x + 20 + r() * 14, 128 + s * p); g.stroke(); } g.strokeStyle = '#5a4630'; g.lineWidth = 6; g.beginPath(); g.moveTo(514, 128); g.lineTo(740, 128); g.stroke();
+  // Daun pisang: 512..768, bawah
+  { const l = g.createLinearGradient(0, 270, 0, 498); l.addColorStop(0, '#6d9a3a'); l.addColorStop(0.47, '#86b04a'); l.addColorStop(0.5, '#c5d489'); l.addColorStop(0.53, '#7ba643'); l.addColorStop(1, '#5d8a33'); g.fillStyle = l; g.beginPath(); g.moveTo(516, 384); g.bezierCurveTo(560, 250, 700, 262, 764, 384); g.bezierCurveTo(700, 506, 560, 518, 516, 384); g.fill(); g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 13; i++) { const x = 560 + r() * 170, s = r() < 0.5 ? -1 : 1; g.lineWidth = 2 + r() * 4; g.beginPath(); g.moveTo(x, 384 + s * 34); g.lineTo(x + 26, 384 + s * 128); g.stroke(); } g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#3d6a2333'; g.lineWidth = 1.5; for (let i = 0; i < 40; i++) for (const s of [-1, 1]) { const x = 530 + i * 5.6; g.beginPath(); g.moveTo(x, 384); g.lineTo(x + 22, 384 + s * 96 * Math.sin((i + 3) / 44 * 3.14)); g.stroke(); } }
+  g.globalCompositeOperation = 'source-over'; g.drawImage(kulit, 0, kulit.height / 2, kulit.width / 4, kulit.height / 2, 768, 0, 256, 512);
+  // Isi warna di balik bagian tembus, supaya tepi daun tidak menghitam
+  const D = g.getImageData(0, 0, 1024, 512), d = D.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 40) { d[i] = 74; d[i + 1] = 98; d[i + 2] = 40; } const t = new THREE.DataTexture(new Uint8Array(d.buffer), 1024, 512); Object.assign(t, { colorSpace: THREE.SRGBColorSpace, flipY: false, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); return t;
+}
+
+let siap = null;
+export const siapkanBahan = () => (siap ??= buat().catch((e) => { siap = null; throw e; }));
+async function buat() {
+  const N = kecil() ? 256 : 512, [tF, tP, tT, aspal, aspalN, kulit] = await Promise.all([larik('fasad.webp', 8, 24, N), larik('permukaan.webp', 4, 8, N), larik('tanah.webp', 4, 4, 512), foto('aspal.webp', true, 8), foto('aspal_n.webp', false, 4), gambar('permukaan.webp')]), tD = derau(), U = (v) => ({ value: v }), M = { tP, tD };
+  const r = tT.userData.rata; M.tanah = racik(new THREE.MeshLambertMaterial({ vertexColors: true }), { u: { tT: U(tT), tD: U(tD), rT: U(r) }, pv: 'attribute vec3 aBobot; varying vec3 vB;', v: 'vB = aBobot;', pf: 'uniform mediump sampler2DArray tT; uniform sampler2D tD; uniform vec3 rT[4]; varying vec3 vB;',
+    f: `{ vec2 q = vW.xz; float dkt = 1.0 - smoothstep(60.0, 190.0, distance(cameraPosition, vW)); vec4 dr = texture2D(tD, q / 61.0); float dr2 = texture2D(tD, q / 9.0).g;
+      vec3 b = max(vB + vec3(0.0, 0.0, (dr2 - 0.62) * 0.9 * vB.x), 0.0); b /= b.x + b.y + b.z + 1e-4; vec3 t = texture(tT, vec3(q / 2.7, 0.0)).rgb / rT[0] * b.x + texture(tT, vec3(q / 3.3, 1.0)).rgb / rT[1] * b.y + texture(tT, vec3(q / 3.1, 2.0)).rgb / rT[2] * b.z;
+      float l = dot(t, vec3(0.3, 0.55, 0.15)); t = mix(vec3(1.0), mix(vec3(l), t, 0.55), 0.35 + 0.65 * dkt); diffuseColor.rgb *= t * (0.74 + 0.52 * dr.r) * mix(vec3(1.0), vec3(1.16, 1.0, 0.72), smoothstep(0.5, 0.8, dr.g) * 0.6); vec3 k = diffuseColor.rgb; float kl = dot(k, vec3(0.3, 0.55, 0.15)); float br = texture2D(tD, q / 23.0).b; k = mix(vec3(kl), k, 0.66) * mix(vec3(0.62, 0.6, 0.56), vec3(0.98, 0.92, 0.84), smoothstep(0.25, 0.75, br * 0.6 + dr2 * 0.4)); diffuseColor.rgb = k; }` });
+  M.jalan = racik(new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { u: { tA: U(aspal), tN: U(aspalN), tP: U(tP), tD: U(tD) }, pv: 'attribute vec4 aJ; varying vec4 vJ;', v: 'vJ = aJ;', // aJ: letak melintang, sepanjang jalan, setengah lebar, jenis (0 bermarka, 1 polos, 2 beton)
+    pf: 'uniform sampler2D tA, tN, tD; uniform mediump sampler2DArray tP; varying vec4 vJ; float garis(float x, float w) { float a = fwidth(x) + 0.008; return 1.0 - smoothstep(w - a, w + a, abs(x)); }',
+    f: `{ vec2 q = vW.xz; vec4 d1 = texture2D(tD, q / 47.0), d2 = texture2D(tD, q / 7.3); vec3 as = texture2D(tA, q / 3.4).rgb * (0.55 + 3.6 * texture2D(tA, q.yx / 13.7).g); as = mix(as, vec3(dot(as, vec3(0.34, 0.5, 0.16))) * vec3(1.03, 1.0, 0.96), 0.6);
+      vec2 pt = q / vec2(9.0, 11.0), pi = floor(pt), pc = fract(pt); float ha = acak(pi + 3.1), hb = acak(pi * 1.7 + 9.2); vec2 k1 = vec2(0.1 + 0.4 * hb, 0.1 + 0.4 * ha), k2 = k1 + vec2(0.18 + 0.3 * ha, 0.14 + 0.3 * hb), tp = min(pc - k1, k2 - pc) * vec2(9.0, 11.0); float dl = min(tp.x, tp.y); as *= 1.0 - step(0.72, ha) * (0.3 * smoothstep(0.0, 0.06, dl) + 0.25 * garis(dl, 0.05));
+      as = mix(as, vec3(0.125, 0.121, 0.114) * (0.8 + 0.4 * d2.g), 0.42) * (0.82 + 0.36 * d1.r); vec3 bt = texture(tP, vec3(q / 2.6, 5.0)).rgb; bt = mix(vec3(dot(bt, vec3(0.34, 0.5, 0.16))), bt, 0.3) * 1.25 * (0.75 + 0.5 * d1.g); as = mix(as, bt, step(1.5, vJ.w));
+      float tepi = vJ.z - abs(vJ.x), kotor = 1.0 - smoothstep(0.0, 0.75, tepi + (d2.b - 0.5) * 0.7); as = mix(as, vec3(0.21, 0.165, 0.105) * (0.7 + 0.6 * d2.g), kotor * (vJ.z < 2.8 ? 0.85 : 0.4));
+      if (vJ.w < 0.5) { float a = garis(vJ.x, 0.06) * step(fract(vJ.y / 6.0), 0.5); a = max(a, garis(tepi - 0.28, 0.055)); as = mix(as, vec3(0.72, 0.7, 0.64), a * (0.35 + 0.6 * smoothstep(0.3, 0.6, d2.g))); } diffuseColor.rgb = as * 1.12; }`,
+    n: '{ vec2 b = texture2D(tN, vW.xz / 3.4).xy * 2.0 - 1.0; normal = normalize(normal + (viewMatrix * vec4(b.x, 0.0, b.y, 0.0)).xyz * 0.55); }' });
+  // Dinding: uv satu petak fasad, aLap lapisnya, color = cat tembok
+  M.dinding = racik(new THREE.MeshLambertMaterial({ vertexColors: true }), { u: { tF: U(tF), uLangit: (M.uLangit = U(new THREE.Color('#9fb9d6'))) }, pv: 'attribute float aLap; attribute vec2 aPt; varying float vLp; varying vec2 vPt;', v: 'vLp = aLap; vPt = aPt;', pf: 'uniform mediump sampler2DArray tF; uniform vec3 uLangit; varying float vLp; varying vec2 vPt; float kaca;',
+    f: '{ vec4 a = texture(tF, vec3(vPt.x, -vPt.y, floor(vLp + 0.5))); kaca = 1.0 - smoothstep(0.36, 0.6, a.a); vec3 cat = diffuseColor.rgb; float l = dot(a.rgb, vec3(0.34, 0.5, 0.16)); diffuseColor.rgb = mix(vec3(l), a.rgb, 0.75) * mix(vec3(1.0), cat * 1.5, smoothstep(0.7, 0.95, a.a)) * (1.0 - 0.6 * kaca); }',
+    e: '{ vec3 p = normalize(vViewPosition); float fr = pow(1.0 - abs(dot(p, normal)), 3.0); totalEmissiveRadiance += kaca * uLangit * (0.1 + 0.5 * fr) * (0.75 + 0.5 * vPt.y); }' });
+  const isiBenda = { u: { tP: U(tP) }, pv: 'attribute float aLap; attribute vec2 aPt; varying float vLp; varying vec2 vPt;', v: 'vLp = aLap; vPt = aPt;', pf: 'uniform mediump sampler2DArray tP; varying float vLp; varying vec2 vPt;', f: 'if (vLp > -0.5) { vec3 t = texture(tP, vec3(vPt / 2.1, floor(vLp + 0.5))).rgb; float l = dot(t, vec3(0.34, 0.5, 0.16)); t = mix(vec3(l), t, vLp > 1.5 && vLp < 2.5 ? 0.55 : 0.8); diffuseColor.rgb *= t * 2.15; }' };
+  M.benda = racik(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), isiBenda);
+  const tl = lembarPohon(kulit); kulit.close(); M.pohon = racik(new THREE.MeshLambertMaterial({ map: tl, alphaTest: 0.3, side: THREE.DoubleSide }), { u: { uWaktu }, pv: 'uniform float uWaktu; attribute float aLentur; varying float vTint;', awal: [['#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n { float f = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23; transformed.x += aLentur * (sin(uWaktu * 1.3 + f) * 0.07 + sin(uWaktu * 3.1 + f * 2.0 + position.y) * 0.02); transformed.z += aLentur * cos(uWaktu * 1.1 + f) * 0.05; }\n#endif']], v: '#ifdef USE_INSTANCING\n vTint = 0.82 + 0.36 * fract(instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.071);\n#else\n vTint = 1.0;\n#endif', pf: 'varying float vTint;', f: 'diffuseColor.rgb *= vTint * 0.92;', n: 'normal = normalize(vNormal);' });
+  return M;
+}
+
+const V3 = (...a) => new THREE.Vector3(...a);
+/** Tiga jenis pohon dan semak. Batang dan daun satu mesh. */
+export function bentukPohon() {
+  const susun = (bagian) => { const p = [], n = [], u = [], l = [], i = []; for (const [g, lentur, pusat] of bagian) { const o = p.length / 3, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; for (let k = 0; k < P.count; k++) { const v = V3().fromBufferAttribute(P, k), m = pusat ? v.clone().sub(pusat).normalize().add(V3(0, 0.35, 0)).normalize() : V3().fromBufferAttribute(N, k); p.push(v.x, v.y, v.z); n.push(m.x, m.y, m.z); u.push(U.getX(k), U.getY(k)); l.push(lentur); } for (let k = 0; k < g.index.count; k++) i.push(o + g.index.getX(k)); } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); h.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); h.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); h.setAttribute('aLentur', new THREE.Float32BufferAttribute(l, 1)); h.setIndex(i); return h; };
+  const petak = (g, x0, y0, x1, y1) => { const U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, x0 + (x1 - x0) * U.getX(i), y0 + (y1 - y0) * (1 - U.getY(i))); return g; }, o = new THREE.Object3D();
+  const batang = (r0, r1, a, b, t = 1) => { const L = a.distanceTo(b), g = petak(new THREE.CylinderGeometry(r1, r0, L, 7, 1, true), 0.755, 0.02, 0.995, Math.min(0.98, 0.02 + L * 0.13 * t)); o.position.copy(a).lerp(b, 0.5); o.quaternion.setFromUnitVectors(V3(0, 1, 0), b.clone().sub(a).normalize()); o.scale.setScalar(1); o.updateMatrix(); return g.applyMatrix4(o.matrix); };
+  let q = 77; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, rumpun = (L, x, y, z, k, n, pusat) => { for (let i = 0; i < n; i++) { const a = r() * 6.28, b = Math.acos(r() * 1.7 - 0.7); o.position.set(x + Math.sin(b) * Math.cos(a) * k, y + Math.cos(b) * k * 0.62, z + Math.sin(b) * Math.sin(a) * k); o.rotation.set(r() * 6, r() * 6, r() * 6); o.scale.setScalar(k * (1.05 + r() * 0.45)); o.updateMatrix(); L.push([petak(new THREE.PlaneGeometry(1, 1), 0, 0, 0.5, 1).applyMatrix4(o.matrix), 1, pusat]); } };
+  const A = [[batang(0.34, 0.2, V3(0, -0.4, 0), V3(0.1, 4.2, 0)), 0]]; for (const [x, y, z] of [[1.5, 5.9, 0.5], [-1.5, 6, -0.5], [0.3, 5.9, -1.6], [-0.3, 6.3, 1.4]]) A.push([batang(0.13, 0.06, V3(0.08, 3.5, 0), V3(x, y, z)), 0]); const pa = V3(0, 5.6, 0); for (const [x, y, z, k, n] of [[0, 6.7, 0, 1.6, 12], [1.9, 6, 0.6, 1.35, 9], [-1.8, 6.2, -0.7, 1.4, 9], [0.4, 5.9, -1.9, 1.3, 8], [-0.4, 6.3, 1.8, 1.35, 8]]) rumpun(A, x, y, z, k, n, pa);
+  const B = [[batang(0.22, 0.05, V3(0, -0.4, 0), V3(0, 11, 0), 0.6), 0]], pb = V3(0, 5, 0); for (let i = 0; i < 34; i++) { const t = i / 34, y = 3 + t * 8, L = 2.7 * (1 - t) ** 0.8 + 0.5, g = petak(new THREE.PlaneGeometry(1, 0.62), 0.5, 0, 0.75, 0.5).translate(0.5, 0, 0).rotateX(-1.57 + (i % 3 - 1) * 0.5); o.position.set(0, y, 0); o.rotation.set(0, i * 2.4, -0.34 + t * 0.7); o.rotation.order = 'YXZ'; o.scale.set(L, 1, L * 1.05); o.updateMatrix(); B.push([g.applyMatrix4(o.matrix), 0.5, pb]); } o.rotation.order = 'XYZ';
+  const C = [[batang(0.17, 0.11, V3(0, -0.3, 0), V3(0, 2.1, 0), 0.4), 0]], pc = V3(0, 1.2, 0); for (let i = 0; i < 9; i++) { const g = petak(new THREE.PlaneGeometry(2.3, 0.72, 4, 1), 0.5, 0.52, 0.75, 0.98), P = g.attributes.position, naik = 0.95 - i * 0.09; for (let k = 0; k < P.count; k++) { const t = (P.getX(k) + 1.15) / 2.3, w = P.getY(k); P.setXYZ(k, 0.05 + t * 1.75, 2 + Math.sin(t * 2.3) * naik - t * t * 0.7 + Math.abs(w) * 0.25, w); } C.push([g.rotateY(i * 2.4), 1, pc]); }
+  const S = [], ps = V3(0, -0.4, 0); rumpun(S, 0, 0.62, 0, 0.62, 5, ps); rumpun(S, 0.55, 0.42, 0.2, 0.48, 3, ps); rumpun(S, -0.45, 0.45, -0.25, 0.5, 3, ps);
+  return [A, B, C, S].map(susun);
+}

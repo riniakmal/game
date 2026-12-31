@@ -7,7 +7,7 @@ await p.setViewport({ width: 390, height: 844 }); await p.goto(url); await p.eva
 await p.click('.ortu'); await p.type('#jawab', '1'); await p.click('.gerbang .utama'); cek('jawaban salah ditolak', !(await p.$('.laporan'))); await p.screenshot({ path: `${out}/lap-gerbang.png` }); await p.click('.batal');
 await masuk(); cek('keadaan kosong', (await p.$eval('.laporan', (e) => e.innerText)).includes('Belum ada catatan')); await p.click('.tutup-laporan');
 // Data nyata dari game: balon, soal 1 keliru lalu benar, soal 2 benar.
-await p.click('[data-t=hijaiyah]'); await p.click('[data-i="0"]'); await p.click('[data-g=balon]');
+await p.waitForSelector('.ke-sekolah'); await p.click('.ke-sekolah'); await p.click('[data-t=hijaiyah]'); await p.click('[data-i="0"]'); await p.click('[data-g=balon]');
 const siap = () => p.waitForFunction(() => { const q = __uji.game.balon; return q.item && q.balon.every((x) => x.keadaan !== 'naik' || x.y > x.tuju - 1); }, { timeout: 15000 });
 const ketuk = async (ok) => { const [x, y] = await p.evaluate((ok) => { const q = __uji.game.balon; return q.diLayar(q.balon.find((x) => x.keadaan === 'naik' && (x.item.id === q.item.id) === ok)); }, ok); await p.mouse.click(x, y); };
 await siap(); const id = await p.evaluate(() => __uji.game.balon.item.id); await ketuk(false); await ketuk(true); await new Promise((r) => setTimeout(r, 2500)); await siap(); await ketuk(true);
@@ -23,5 +23,5 @@ await (await p.$$('.kolom'))[3].click(); cek('rincian batang', (await p.$eval('.
 cek('tidak meluber ke samping', await p.evaluate(() => ui.scrollWidth <= innerWidth));
 const tinggi = await p.$eval('.laporan', (e) => e.offsetHeight + 40); await p.setViewport({ width: 390, height: tinggi }); await p.screenshot({ path: `${out}/lap-hp.png` });
 await p.setViewport({ width: 1280, height: 900 }); await p.screenshot({ path: `${out}/lap-laptop.png` });
-await p.click('.latih'); cek('tombol latih buka level', !!(await p.$('.kartu'))); await p.click('.kembali'); await p.click('.kembali'); await p.screenshot({ path: `${out}/lap-beranda.png` });
+await p.click('.latih'); cek('tombol latih buka level', !!(await p.$('.kartu'))); await p.click('.kembali'); await p.click('.kembali'); await p.click('.kembali'); await p.waitForSelector('.ortu'); await p.screenshot({ path: `${out}/lap-beranda.png` });
 await masuk(); await p.click('.hapus'); cek('hapus minta konfirmasi', (await p.evaluate(() => __uji.data.koin)) === 40); await p.click('.hapus'); cek('hapus', await p.evaluate(() => __uji.data.koin === 0 && !__uji.data.catatan)); console.log('galat', galat); await b.close();

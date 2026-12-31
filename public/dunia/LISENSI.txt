@@ -1,0 +1,12 @@
+Tekstur di folder ini memakai foto dari Poly Haven, lisensi CC0 1.0 (bebas dipakai).
+https://polyhaven.com/license
+
+aspal.webp, aspal_n.webp : Asphalt 02 (Rob Tuytel)
+tanah.webp               : Leafy Grass (Charlotte Baglioni), Forest Ground 01 (Rob Tuytel), Dirt Floor (eye-candy.xyz), Sparse Grass (Amal Kumar)
+permukaan.webp           : Square Concrete Pavers, Clay Roof Tiles 02, Worn Mossy Plasterwall, Painted Plaster Wall (Amal Kumar); Patterned Paving (Charlotte Baglioni);
+                           Worn Corrugated Iron (Jenelle van Heerden, Dimitrios Savva); Bark Brown 02 (Rob Tuytel); Concrete Wall 004 (Dario Barresi, Charlotte Baglioni)
+fasad.webp               : gambar muka bangunan buatan sendiri dengan permukaan Brick Wall 006 (Jan Burghardt), Concrete Wall 004 (Dario Barresi, Charlotte Baglioni),
+                           Corrugated Iron 02 (Jenelle van Heerden, Sergej Majboroda), Cracked Concrete Wall (Dimitrios Savva, Rico Cilliers), Floor Tiles 06 dan
+                           Rough Plaster Brick 04 (Rob Tuytel), Painted Metal Shutter (Dario Barresi, Rico Cilliers, Charlotte Baglioni), Painted Plaster Wall,
+                           Square Concrete Pavers, Worn Mossy Plasterwall (Amal Kumar), Rectangular Facade Tiles (Charlotte Baglioni), Wood Shutter, Worn Shutter
+                           (Dimitrios Savva), Worn Corrugated Iron (Jenelle van Heerden, Dimitrios Savva)

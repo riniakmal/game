@@ -1,6 +1,6 @@
 """Suara nama mobil dan bagiannya (Supertonic 3, suara F1), diperiksa Whisper dan forman.
 Kata ber-e pepet disintesis utuh dengan lang='ro' dan huruf ă. Whisper tidak bisa membedakan e pepet dan é, jadi F2 suku ber-e ikut dicetak.
-Pakai: python scripts/buat_suara_mobil.py <folder_keluaran> [folder_model]
+Pakai: python scripts/buat_suara_mobil.py <folder_keluaran> [folder_model atau - ] [nama,nama]
 """
 import sys, re, pathlib, difflib, subprocess
 import numpy as np, soundfile as sf, parselmouth
@@ -41,12 +41,18 @@ D = {
  'tempat-bandrek': ('Warung bandrék.', 'id', 'warung bandrek', 'é'),
  'tempat-seni': ('Galéri lukisan.', 'id', 'galeri lukisan', 'é'),
  'tempat-hotel': ('Hotèl Dago Pakar.', 'id', 'hotel dago pakar', 'é'),
+ # dunia terbuka
+ 'ayo-sekolah': ('Ayo, kita bărangkat kă săkolah!', 'ro', 'ayo kita berangkat ke sekolah', 'pepet'), 'naik-dulu': ('Naik dulu kăndaraannya, ya!', 'ro', 'naik dulu kendaraannya ya', 'pepet'), 'selamat-sekolah': ('Sălamat datang di săkolah!', 'ro', 'selamat datang di sekolah', 'pepet'), 'pilih-pelajaran': ('Mau bălajar apa hari ini?', 'ro', 'mau belajar apa hari ini', 'pepet'),
+ 'cari-huruf': ('Dăngarkan, lalu cari hurufnya, ya!', 'ro', 'dengarkan lalu cari hurufnya ya', 'pepet'), 'ayo-sampah': ('Ayo, kita pungut sampahnya!', 'id', 'ayo kita pungut sampahnya', None), 'halo': ("Assalamu'alaikum!", 'id', 'assalamualaikum', None), 'tempat-rumah': ('Rumah.', 'id', 'rumah', None),
  'tempat-sekolah': ('Săkolah.', 'ro', 'sekolah', 'pepet'),
  'tempat-golf': ('Lapangan golf.', 'id', 'lapangan golf', None),
  'tempat-sekejolang': ('Kampung Séké Jolang.', 'id', 'kampung sekejolang', 'é'),
  'tempat-mekarsaluyu': ('Desa Mâkar Saluyu.', 'ro', 'desa mekar saluyu', 'pepet'),
 }
-tts = TTS(model_dir=sys.argv[2] if len(sys.argv) > 2 else None); gaya = tts.get_voice_style(voice_name='F1'); SR = tts.sample_rate
+# Folder model harus sudah berisi model: pustaka ini MENGHAPUS folder yang diberikan bila modelnya tidak ada di situ.
+model = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] not in ('', '-') else None
+if model and not (pathlib.Path(model) / 'onnx').is_dir(): sys.exit(f'{model} bukan folder model Supertonic')
+tts = TTS(model_dir=model); gaya = tts.get_voice_style(voice_name='F1'); SR = tts.sample_rate
 telinga = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=8); bersih = lambda s: re.sub(r'[^a-z]', '', s.lower())
 def rapikan(x):
     n = SR // 100; e = np.sqrt([np.mean(x[i:i+n]**2) for i in range(0, len(x)-n, n)]); on = np.where(e > e.max() * .03)[0]

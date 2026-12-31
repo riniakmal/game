@@ -4,7 +4,7 @@ const [url, out] = process.argv.slice(2), tidur = (ms) => new Promise((r) => set
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--mute-audio'] });
 async function jalan([n, width, height, lv, karakter]) {
   const p = await (await b.createBrowserContext()).newPage(), galat = []; p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && galat.push(m.text()));
-  await p.setViewport({ width, height, hasTouch: n !== 'laptop', isMobile: n !== 'laptop' }); await p.goto(url);
+  await p.setViewport({ width, height, hasTouch: n !== 'laptop', isMobile: n !== 'laptop' }); await p.goto(`${url}#sekolah`);
   await p.evaluate((k) => localStorage.setItem('balap-pintar-v1', JSON.stringify({ karakter: k, bintang: { baca: Array(12).fill(1) } })), karakter); await p.reload(); await tidur(400);
   const foto = (x) => p.screenshot({ path: `${out}/kereta-${n}-${x}.png` }), cek = (nama, ok) => console.log(ok ? 'OK   ' : 'GAGAL', n, nama);
   await foto('0beranda'); await p.click('[data-t=baca]'); await p.click('[data-b="0"]'); if (n === 'tegak') { await foto('0suku'); await p.click('[data-i="0"]'); await tidur(100); cek('level suku punya balapan dan balon', (await p.$$('[data-g]')).length === 2); await foto('0kartu'); await p.click('.kembali'); }

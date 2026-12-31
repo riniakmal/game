@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core';
 const [url, out, browser, executablePath] = process.argv.slice(2);
 const b = await puppeteer.launch({ browser, executablePath, headless: true, ...(browser === 'firefox' ? { extraPrefsFirefox: { 'media.autoplay.default': 0, 'media.volume_scale': '0.0' } } : { args: ['--mute-audio'] }) });
 const p = await b.newPage(), galat = []; p.on('pageerror', (e) => galat.push(e.message));
-await p.setViewport({ width: 390, height: 844 }); await p.goto(url);
+await p.setViewport({ width: 390, height: 844 }); await p.goto(`${url}#sekolah`);
 console.log(browser, await p.evaluate(async () => {
   const { TOPIK } = await import('/src/materi.js'), c = new AudioContext(), gagal = [];
   const u = new Set(['audio/kalimat/mulai.mp3', 'audio/kalimat/hebat.mp3']);
