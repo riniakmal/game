@@ -7,6 +7,14 @@
 
 Kasrah dan dhammah (`hijaiyah/kasrah`, `hijaiyah/dhammah`) berasal dari dataset dan pembaca yang sama, dengan pengolahan yang sama.
 
+Bacaan panjang (`hijaiyah/panjang-a`, `panjang-i`, `panjang-u`) dibuat dari rekaman yang sama: bagian vokalnya diperpanjang dengan komputer (`scripts/buat_panjang.py`).
+
+Huruf mati dan tanwin (`hijaiyah/sukun`, `tanwin-u`, `tanwin-i`):
+
+- Dataset: "makharij-huruf" oleh mark-muhammad, https://huggingface.co/datasets/mark-muhammad/makharij-huruf
+- Lisensi yang dicantumkan pengunggah: MIT. Nama pembaca tidak disebutkan di sana.
+- Perubahan: satu bacaan panjang per huruf dipotong menjadi klip pendek, volume disamakan, diubah ke MP3 24 kHz. Titik potong dan hasilnya diperiksa dengan model rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final (CC BY-NC 4.0; hanya alat bantu, tidak ikut di dalam game).
+
 # Kredit suara Indonesia
 
 Folder `huruf`, `angka`, `tambah`, `suku`, `kata`, dan `kalimat` dibuat oleh komputer (bukan suara orang) dengan Supertonic 3 dari Supertone Inc., suara "F1", https://huggingface.co/Supertone/supertonic-3, lisensi OpenRAIL-M. Lisensi mewajibkan pemberitahuan bahwa suara ini buatan mesin; di game ada di tombol "i" (Tentang). Dibuat dengan `scripts/buat_suara_indonesia.py`.

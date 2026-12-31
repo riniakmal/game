@@ -104,6 +104,24 @@ h2 { font-size: clamp(24px, 4.6vmin, 36px); font-weight: 800; line-height: 1.1; 
 .tukar { list-style: none; margin: 8px 0; padding: 0; } .tukar li { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #e2ddd0; padding: 4px 0; } .tukar small { font-size: 15px; color: #4a5470; }
 .laporan .kedua { padding: 6px 12px; font-size: 17px; } .hapus.yakin { background: #b3261e; color: #fff; }
 
+/* Belajar Iqro */
+.iqro { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 66px; font-size: clamp(22px, 4.4vmin, 30px); } #ui .iqro { background: var(--kuning); } .iqro .ikon { width: 48px; font-size: 26px; color: #0d7f72; line-height: 1.6; }
+.beranda .topik { grid-template-columns: 1fr 1fr; } .beranda .topik button { gap: 10px; padding: 0 10px; font-size: clamp(18px, 3.6vmin, 24px); min-height: 64px; } .beranda .topik .ikon { width: 44px; flex: none; }
+.rak .peta small { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; } .rak .peta .sampai { font-weight: 800; margin-top: 4px; } .rak .peta strong { line-height: 1.2; }
+#ui.buku { pointer-events: auto; background: #cfe9e2; z-index: 5; }
+.lembar { height: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.lembar header { display: flex; align-items: center; gap: 14px; } .lembar header .bulat { position: static; flex: none; } .lembar header div { flex: 1; } .lembar h2 { text-align: left; } .lembar p { font-size: 18px; font-weight: 600; line-height: 1.2; }
+.nomor { font-size: 32px; font-weight: 800; line-height: 1; } .nomor small { font-size: 18px; font-weight: 600; }
+.lembar main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; background: var(--kertas); border-radius: 24px; padding: 6px 12px; box-shadow: 0 6px 0 #17233f24; }
+.larik { flex: 1 0 auto; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #ebe4d2; } .larik:last-child { border: 0; }
+.larik .arab { flex: 1; display: flex; justify-content: space-around; font-size: clamp(38px, 11vmin, 58px); line-height: 1.8; }
+.larik.baru { background: #dff3ec; margin: 0 -12px; padding: 0 12px; } .larik.baru .arab { font-size: clamp(60px, 17vmin, 92px); line-height: 1.6; }
+#ui .dengarkan { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #0d7f72; color: #fff; } .dengarkan svg { width: 28px; }
+.kata { display: inline-flex; white-space: nowrap; } 
+#ui .huruf { all: unset; pointer-events: auto; cursor: pointer; font: inherit; line-height: inherit; color: var(--tinta); border-radius: 12px; text-align: center; } #ui .lepas .huruf { min-width: .6em; } /* area sentuh melebar tanpa menggeser tulisan */ #ui .huruf.awal { padding-right: .1em; margin-right: -.1em; } #ui .huruf.akhir { padding-left: .1em; margin-left: -.1em; } .kata.lepas { gap: .1em; }
+#ui .huruf.aktif { color: #c8281a; background: #ffe08a; mix-blend-mode: multiply; } #ui .huruf:focus-visible { outline: 3px solid var(--tinta); }
+.lembar footer { display: flex; gap: 12px; } .lembar footer .utama { flex: 2; min-height: 58px; font-size: 23px; } .lembar footer .kedua { flex: 1.2; min-height: 58px; white-space: nowrap; font-size: 17px; } .lembar footer :disabled { opacity: .4; cursor: default; }
+
 @keyframes sentuh { 0%, 100% { transform: translate(8px, 16px) rotate(8deg); } 45%, 60% { transform: none; } }
 @keyframes riak { 0%, 40% { transform: scale(.3); opacity: 0; } 50% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
 @keyframes muncul { from { transform: scale(.2); opacity: 0; } 70% { transform: scale(1.15); } }
@@ -124,10 +142,11 @@ h2 { font-size: clamp(24px, 4.6vmin, 36px); font-weight: 800; line-height: 1.1; 
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .panel { gap: 9px; padding: 12px 16px; width: 50vw; border-radius: 24px; }
-  .beranda .topik { grid-template-columns: repeat(4, 1fr); gap: 8px; } .topik button { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: 16px; } .ikon { font-size: 26px; }
+  .beranda .topik { grid-template-columns: repeat(4, 1fr); gap: 8px; } .iqro { min-height: 48px; font-size: 20px; } .iqro .ikon { width: 36px; font-size: 19px; } .lembar { gap: 8px; max-width: none; } .lembar header .bulat { width: 44px; height: 44px; } .lembar h2 { font-size: 20px; } .lembar p { font-size: 15px; } .larik { min-height: 62px; } #ui .lembar footer button { min-height: 44px; font-size: 18px; } .beranda .topik button { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: 16px; } .ikon { font-size: 26px; }
   .baris > button { min-height: 44px; } .kartu { grid-template-columns: repeat(3, 1fr); } .peta { grid-template-columns: repeat(3, 1fr); } .peta button { min-height: 74px; padding: 4px; } .peta strong { font-size: 21px; }
   .kartu strong { font-size: 32px; } .utama { min-height: 50px; } .kabar { top: 92px; } .kabar strong { font-size: 44px; } .bintang.besar i { font-size: 46px; }
   .koin { top: 4px; font-size: 18px; }
   .kartu.tiga { grid-template-columns: repeat(6, 1fr); gap: 5px; } .kartu.tiga strong { font-size: 24px; } .tab .arab { font-size: 19px; line-height: 1.5; } .tab small { font-size: 13px; }
 }
+@media (max-width: 370px) { .larik .arab { font-size: 36px; } }
 @media (prefers-reduced-motion: reduce) { .denyut, .goyang, .hitung.muncul, .tangan svg { animation: none; } .tangan i { animation: none; opacity: 1; } }

@@ -69,10 +69,10 @@ export async function ucapkan(item, { kali = 1, jawab = false } = {}) {
     catch (e) { console.warn('Audio gagal dimuat', e); const t = (jawab && item.ucapJawab) || item.ucap; if (t && g === giliran) await bicara(t); }
   }
 }
-/** Ucapkan beberapa suara berurutan, misalnya bu - ku - buku. */
-export async function rangkai(items, jeda = 160) {
+/** Ucapkan beberapa suara berurutan, misalnya bu - ku - buku. saat(x) dipanggil tepat sebelum x diucapkan. */
+export async function rangkai(items, jeda = 160, saat) {
   bangunkan(); diam(); const g = giliran;
-  for (const x of items) { if (g !== giliran) return; try { await putar(x.audio, g); } catch (e) { console.warn('Audio gagal dimuat', e); } await tunggu(jeda); }
+  for (const x of items) { if (g !== giliran) return; saat?.(x); try { await putar(x.audio, g); } catch (e) { console.warn('Audio gagal dimuat', e); } await tunggu(x.jeda ?? jeda); }
 }
 export const kalimat = (nama) => ucapkan({ audio: `audio/kalimat/${nama}.mp3` });
 

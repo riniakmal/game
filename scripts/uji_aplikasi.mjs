@@ -21,6 +21,7 @@ for (const [t, bag, i, g] of [['hijaiyah', 3, 23, 'balap'], ['angka', null, 3, '
   if (g === 'kereta') { await p.goBack().catch(() => {}); await tidur(200); cek('tombol kembali = jeda', !!(await p.$('.tirai .lanjut'))); await p.goBack().catch(() => {}); await tidur(200); cek('kembali lagi tetap di jeda', !!(await p.$('.tirai .lanjut'))); await p.click('.tirai .rumah'); }
   else { await p.click('.jeda'); await p.click('.tirai .rumah'); }
 }
+await p.click('.iqro'); await p.click('[data-j="3"]'); await p.evaluate(() => (window.__n = 0)); await p.click('.huruf'); await tidur(500); cek('luring: buku Iqro bersuara', (await p.evaluate(() => window.__n)) === 1); await p.click('.kembali'); await p.click('.kembali');
 await p.click('[data-t=huruf]'); await p.click('[data-i="0"]'); await p.goBack().catch(() => {}); await tidur(200); cek('kembali dari kartu ke level', !!(await p.$('.peta'))); await p.goBack().catch(() => {}); await tidur(200); cek('kembali dari level ke beranda', !!(await p.$('.topik')));
 // Versi baru terbit saat anak sedang bermain: tidak boleh memotong permainan.
 await p.click('[data-t=huruf]'); await p.click('[data-i="0"]'); ubah = true; minta = []; srv = await layani();

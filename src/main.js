@@ -4,6 +4,7 @@ import '@fontsource/noto-naskh-arabic/arabic-700.css';
 import './style.css';
 import { Balapan } from './balapan.js';
 import { TOPIK, buatSoal, suku } from './materi.js';
+import { JILID, urai } from './buku.js';
 import { catat, catatWaktu, htmlLaporan, teksLaporan } from './laporan.js';
 import { suasanaMusik } from './musik.js';
 import { adaVersiBaru, apel, bisaPasang, pasang, siapkanAplikasi, terpasang } from './aplikasi.js';
@@ -22,11 +23,11 @@ aturMusik(data.musik);
 
 const ui = document.getElementById('ui');
 const game = new Balapan(document.getElementById('kanvas'));
-let layar = '', sesi = 0, ulangiSoal = null;
+let layar = '', sesi = 0, ulangiSoal = null, hening = false; // hening: tanpa musik selama membaca buku
 
 /** Satu langkah riwayat, supaya tombol kembali HP tidak langsung menutup game. */
 const jagaKembali = () => { if (!history.state?.jaga) history.pushState({ jaga: 1 }, ''); };
-function tampil(nama, html) { layar = nama; if (nama !== 'beranda') jagaKembali(); suasanaMusik(nama === 'main' ? 'main' : 'menu'); ui.className = nama; ui.innerHTML = html; }
+function tampil(nama, html) { layar = nama; if (nama !== 'beranda') jagaKembali(); suasanaMusik(nama === 'main' ? 'main' : 'menu'); if ((nama === 'buku') !== hening) { hening = nama === 'buku'; aturMusik(data.musik && !hening); } ui.className = nama; ui.innerHTML = html; }
 const $ = (s) => ui.querySelector(s);
 const klik = (s, f) => ui.querySelectorAll(s).forEach((e) => e.addEventListener('click', () => { bangunkan(); efek.klik(); f(e); }));
 const label = (i) => `<span ${i.arab ? 'class="arab" lang="ar" dir="rtl"' : ''}>${i.label}</span>`;
@@ -49,6 +50,7 @@ function beranda() {
       <div class="baris cat">
         ${WARNA.map(([w, h]) => { const buka = !h || data.punya.includes(w); return `<button data-w="${w}" data-h="${h}" style="--w:${w}" aria-pressed="${data.warna === w}" aria-label="Warna mobil${buka ? '' : `, ${h} koin`}" class="${buka ? '' : 'kunci'}">${buka ? '' : h}</button>`; }).join('')}
       </div>
+      <button class="iqro" aria-label="Belajar Iqro"><span class="ikon arab" aria-hidden="true">إِقْ</span>Belajar Iqro</button>
       <div class="topik">
         ${Object.entries(TOPIK).map(([k, t]) => `<button data-t="${k}" style="--w:${t.warna}"><span class="ikon ${k === 'hijaiyah' ? 'arab' : ''}">${t.ikon}</span>${t.nama}</button>`).join('')}
       </div>
@@ -64,17 +66,51 @@ function beranda() {
   });
   klik('.pasang', async () => { if (!(await pasang())) tentang(); });
   klik('.info', tentang); klik('.ortu', gerbangOrtu); pasangMusik();
-  klik('[data-t]', (e) => pilihLevel(e.dataset.t));
+  klik('[data-t]', (e) => pilihLevel(e.dataset.t)); klik('.iqro', rakBuku);
 }
 
 function tentang() {
   const d = document.createElement('div'); d.className = 'tirai';
   d.innerHTML = `<div class="panel tentang"><h2>Tentang</h2>
-    <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting.</p>
+    <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting. Huruf mati dan tanwin: dataset "makharij-huruf" oleh mark-muhammad, lisensi MIT.</p>
+    <p><b>Belajar Iqro:</b> urutan belajarnya mengikuti metode Iqro’ karya KH. As’ad Humam (AMM Yogyakarta). Halaman latihannya disusun sendiri; ini bukan buku resmi terbitan AMM.</p>
     <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3 dan Chatterbox, bukan suara orang.</p>
     ${terpasang() ? '' : `<p><b>Pasang di HP:</b> ${apel ? 'di Safari, sentuh tombol Bagikan, lalu “Tambahkan ke Layar Utama”.' : 'buka menu browser, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.'} Setelah itu game bisa dimainkan tanpa internet.</p>`}
     <button class="utama tutup">Tutup</button></div>`;
   ui.append(d); klik('.tutup', () => d.remove());
+}
+
+/** Enam jilid; yang belum punya rekaman tetap tampak, supaya jelas urutannya. */
+function rakBuku() {
+  sesi++; diam(); game.keMenu(); const b = data.buku ?? {};
+  tampil('rak', `${kembali}<section class="panel" style="--w:#0d7f72"><h2>Belajar Iqro</h2>
+    <div class="peta">${JILID.map((j, n) => `<button data-j="${n}" ${j.hal ? '' : 'disabled'}><strong>${j.nama}</strong><small>${j.ket}</small><small class="sampai">${!j.hal ? 'Segera hadir' : b[n] ? `Halaman ${b[n] + 1} dari ${j.hal.length}` : `${j.hal.length} halaman`}</small></button>`).join('')}</div></section>`);
+  klik('.kembali', beranda); klik('[data-j]', (e) => bukaBuku(+e.dataset.j, b[e.dataset.j] ?? 0));
+}
+/** Kecilkan huruf satu halaman sampai baris terlebar muat; semua baris tetap sama besar. */
+function muatkan() {
+  const b = [...ui.querySelectorAll('.larik:not(.baru) .arab')]; b.forEach((x) => (x.style.fontSize = '')); if (!b.length) return;
+  for (let px = parseFloat(getComputedStyle(b[0]).fontSize); px > 24 && b.some((x) => x.scrollWidth > x.clientWidth); px -= 1) b.forEach((x) => (x.style.fontSize = `${px - 1}px`));
+}
+addEventListener('resize', muatkan);
+/** Satu halaman buku: sentuh huruf untuk mendengar bunyinya, atau tombol suara untuk satu baris. */
+function bukaBuku(n, no) {
+  const J = JILID[n], H = J.hal[no], akhir = no === J.hal.length - 1; diam(); (data.buku ??= {})[n] = no; simpan();
+  const unit = [], baris = (isi, kelas = '') => {
+    const awalan = unit.length, kata = isi.map((k) => `<span class="kata ${k.length > 1 || H.baru ? 'lepas' : ''}">${k.flatMap(urai).map((u) => { unit.push({ ...u, n: unit.length }); return `<button class="huruf ${u.tampil.startsWith('\u200D') ? '' : 'awal'} ${u.tampil.endsWith('\u200D') ? '' : 'akhir'}" data-u="${unit.length - 1}">${u.tampil}</button>`; }).join('')}</span>`);
+    return `<div class="larik ${kelas}"><button class="dengarkan" data-dari="${awalan}" data-sampai="${unit.length}" aria-label="Dengarkan baris ini"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l12-10v32L16 30H8z" fill="currentColor"/><path d="M34 16q6 8 0 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><div class="arab" lang="ar" dir="rtl">${kata.join('')}</div></div>`;
+  };
+  tampil('buku', `<div class="lembar"><header><button class="bulat kembali" aria-label="Kembali">‹</button><div><h2>${J.nama}</h2><p>${H.judul}</p></div><b class="nomor" aria-label="Halaman ${no + 1} dari ${J.hal.length}">${no + 1}<small>/${J.hal.length}</small></b></header>
+    <main>${H.baru ? baris(H.baru, 'baru') : ''}${H.baris.map((x) => baris(x)).join('')}</main>
+    <footer><button class="utama maju-hal">${akhir ? 'Selesai' : '‹ Berikutnya'}</button><button class="kedua mundur-hal" ${no ? '' : 'disabled'}>Sebelumnya ›</button></footer></div>`);
+  siapkan(unit); muatkan(); document.fonts.load('700 40px "Noto Naskh Arabic"', 'بَ').then(muatkan).catch(() => {});
+  const nyala = (x) => { ui.querySelector('.huruf.aktif')?.classList.remove('aktif'); if (x) ui.querySelector(`[data-u="${x.n}"]`)?.classList.add('aktif'); };
+  const bunyikan = async (daftar) => { const s = ++sesi; await rangkai(daftar, 60, nyala); if (s === sesi && layar === 'buku') nyala(); };
+  // Tanpa bunyi klik: di buku yang terdengar hanya bacaannya.
+  ui.querySelectorAll('.huruf').forEach((e) => e.addEventListener('click', () => bunyikan([unit[e.dataset.u]])));
+  ui.querySelectorAll('.dengarkan').forEach((e) => e.addEventListener('click', () => bunyikan(unit.slice(+e.dataset.dari, +e.dataset.sampai))));
+  klik('.kembali', rakBuku); klik('.mundur-hal', () => bukaBuku(n, no - 1));
+  klik('.maju-hal', () => { if (!akhir) return bukaBuku(n, no + 1); data.buku[n] = 0; simpan(); rakBuku(); efek.menang(); kalimat('hebat'); });
 }
 
 /** Perkalian sederhana, supaya anak tidak masuk (dan menghapus progres) tanpa sengaja. */
@@ -254,7 +290,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === 'd') game.geser(1);
   if (e.key === ' ') { e.preventDefault(); ulangiSoal && ucapkan(ulangiSoal); }
 });
-document.addEventListener('visibilitychange', () => { aturMusik(data.musik && !document.hidden); if (document.hidden && layar === 'main') $('.jeda')?.click(); });
+document.addEventListener('visibilitychange', () => { aturMusik(data.musik && !hening && !document.hidden); if (document.hidden && layar === 'main') $('.jeda')?.click(); });
 
 // Tombol kembali HP: jeda saat bermain, mundur satu layar di menu, dan keluar hanya dari beranda.
 addEventListener('popstate', () => {

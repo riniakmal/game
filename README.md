@@ -16,6 +16,7 @@ Kendali: sentuh kiri/tengah/kanan layar, atau tombol panah; di game balon, sentu
 - `src/musik.js`: musik latar gubahan sendiri (WebAudio)
 - `src/laporan.js`: catatan belajar dan laporan orang tua (tersimpan di browser saja)
 - `src/suara.js`: pemutar audio (semua suara dari berkas di `public/audio`); `src/main.js`: layar menu dan alur
+- `src/buku.js`: isi buku Belajar Iqro (`scripts/uji_buku.mjs` mengujinya); suaranya dari `scripts/buat_panjang.py` dan `scripts/makhraj/` (potong.py lalu iris.py)
 - `scripts/buat_suara_indonesia.py`, `scripts/buat_pujian.py`, `scripts/siapkan_audio.py`: pembuat berkas suara
 - `scripts/uji_petunjuk.mjs`: uji petunjuk tangan, pujian, dan musik
 - `scripts/buat_ikon.mjs`: render ikon; `scripts/uji_aplikasi.mjs`: uji pemasangan, luring, dan pembaruan
