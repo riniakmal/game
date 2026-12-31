@@ -9,4 +9,6 @@ Kasrah dan dhammah (`hijaiyah/kasrah`, `hijaiyah/dhammah`) berasal dari dataset 
 
 # Kredit suara Indonesia
 
-Folder `huruf`, `angka`, `tambah`, `suku`, `kata`, `puji`, dan `kalimat` dibuat oleh komputer (bukan suara orang) dengan Supertonic 3 dari Supertone Inc., suara "F1", https://huggingface.co/Supertone/supertonic-3, lisensi OpenRAIL-M. Lisensi mewajibkan pemberitahuan bahwa suara ini buatan mesin; di game ada di tombol "i" (Tentang). Dibuat dengan `scripts/buat_suara_indonesia.py`.
+Folder `huruf`, `angka`, `tambah`, `suku`, `kata`, dan `kalimat` dibuat oleh komputer (bukan suara orang) dengan Supertonic 3 dari Supertone Inc., suara "F1", https://huggingface.co/Supertone/supertonic-3, lisensi OpenRAIL-M. Lisensi mewajibkan pemberitahuan bahwa suara ini buatan mesin; di game ada di tombol "i" (Tentang). Dibuat dengan `scripts/buat_suara_indonesia.py`.
+
+Folder `puji` dibuat oleh komputer dengan Chatterbox Multilingual dari Resemble AI, lisensi MIT, https://huggingface.co/ResembleAI/chatterbox (versi ONNX: https://huggingface.co/onnx-community/chatterbox-multilingual-ONNX). Suara acuannya suara Supertonic "F1", bukan orang sungguhan. Dibuat dengan `scripts/buat_pujian.py`.

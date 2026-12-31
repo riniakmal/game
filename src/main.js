@@ -71,7 +71,7 @@ function tentang() {
   const d = document.createElement('div'); d.className = 'tirai';
   d.innerHTML = `<div class="panel tentang"><h2>Tentang</h2>
     <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting.</p>
-    <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3, bukan suara orang.</p>
+    <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3 dan Chatterbox, bukan suara orang.</p>
     ${terpasang() ? '' : `<p><b>Pasang di HP:</b> ${apel ? 'di Safari, sentuh tombol Bagikan, lalu “Tambahkan ke Layar Utama”.' : 'buka menu browser, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.'} Setelah itu game bisa dimainkan tanpa internet.</p>`}
     <button class="utama tutup">Tutup</button></div>`;
   ui.append(d); klik('.tutup', () => d.remove());

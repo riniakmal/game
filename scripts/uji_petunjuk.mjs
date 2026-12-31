@@ -5,7 +5,7 @@ const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chro
 const buka = async (w, h) => { const p = await (await b.createBrowserContext()).newPage(); p.galat = []; p.on('pageerror', (e) => p.galat.push(e.message)); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && p.galat.push(m.text())); await p.setViewport({ width: w, height: h }); await p.goto(url); return p; };
 async function tangan([g, w, h, t, bag]) {
   const p = await buka(w, h), n = `${g} ${w}x${h}`, cek = (x, ok) => console.log(ok ? 'OK   ' : 'GAGAL', n, x);
-  await p.evaluate(() => { window.__putar = []; const a = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...x) { window.__putar.push(+this.buffer.duration.toFixed(2)); return a.apply(this, x); }; });
+  await p.evaluate(() => { window.__putar = []; const a = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...x) { if (this.buffer.duration > 0.2) window.__putar.push(+this.buffer.duration.toFixed(2)); /* yang lebih pendek: perkusi musik */ return a.apply(this, x); }; });
   await p.click(`[data-t=${t}]`); if (bag) await p.click(`[data-b="${bag}"]`); await p.click(`[data-i="${bag ? 6 : 0}"]`); await p.click(`[data-g=${g}]`);
   const benar = () => p.evaluate((g) => (g === 'balap' ? __uji.game.benar : g === 'balon' ? __uji.game.balon.benar : __uji.game.kereta.isi), g);
   await p.waitForFunction(() => { const t = document.querySelector('.tangan'); return t && !t.hidden; }, { timeout: 15000 }).catch(async () => { console.log('GAGAL', n, 'tangan tidak muncul (mungkin sudah di lajur benar)', await p.evaluate(() => __uji.game.lajur)); });

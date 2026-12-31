@@ -15,7 +15,7 @@ await p.evaluate(() => (window.__info = document.querySelector('.info'))); await
 await p.click('.pasang'); await tidur(100); cek('dialog dipanggil, tombol hilang', (await p.evaluate(() => window.__p === 1)) && !(await p.$('.pasang:not([hidden])'))); await p.click('.info'); await p.screenshot({ path: `${out}/pwa-tentang.png` });
 await tutup(srv); await p.reload(); cek('terbuka tanpa server', !!(await p.$('.topik')));
 for (const [t, bag, i, g] of [['hijaiyah', 3, 23, 'balap'], ['angka', null, 3, 'balon'], ['baca', 1, 11, 'kereta']]) {
-  await p.evaluate(() => { window.__n = 0; if (!window.__a) { window.__a = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...x) { window.__n++; return window.__a.apply(this, x); }; } });
+  await p.evaluate(() => { window.__n = 0; if (!window.__a) { window.__a = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...x) { if (this.buffer.duration > 0.2) window.__n++; return window.__a.apply(this, x); }; } });
   await p.click(`[data-t=${t}]`); if (bag !== null) await p.click(`[data-b="${bag}"]`); await p.click(`[data-i="${i}"]`); await p.click(`[data-g=${g}]`); await p.waitForSelector('.tanya:not([hidden])', { timeout: 12000 }); await tidur(900);
   cek(`luring: ${g} jalan dan bersuara`, (await p.evaluate(() => window.__n)) >= 2);
   if (g === 'kereta') { await p.goBack().catch(() => {}); await tidur(200); cek('tombol kembali = jeda', !!(await p.$('.tirai .lanjut'))); await p.goBack().catch(() => {}); await tidur(200); cek('kembali lagi tetap di jeda', !!(await p.$('.tirai .lanjut'))); await p.click('.tirai .rumah'); }

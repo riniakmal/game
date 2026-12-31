@@ -1,6 +1,6 @@
 import { hentikanMusik, mainkanMusik } from './musik.js';
 
-const VERSI = 3; // naikkan setiap berkas suara diganti, supaya browser tidak memutar simpanan lama
+const VERSI = 4; // naikkan setiap berkas suara diganti, supaya browser tidak memutar simpanan lama
 let ctx, suaraId = null;
 const klip = new Map();
 let busMusik = null, musikNyala = true;

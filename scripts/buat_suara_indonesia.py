@@ -34,9 +34,7 @@ for k in ('buku susu guru gigi mata naga bola topi roti kopi foto sofa sapi kuda
           'sapu palu dasi pita kado batu baju bumi madu ratu dadu kota biola gurita buaya piano kimono').split():
     teks[f'kata/{k}'] = (f'{k}.'.capitalize(), k)
 
-for n, t in dict(masyaallah='Masya Allah!', pintar='Pintar!', bagus='Bagus!', mantap='Mantap!', luarbiasa='Luar biasa!').items():
-    teks[f'puji/{n}'] = (t, t.strip('!'))
-
+# Pujian dibuat terpisah dengan scripts/buat_pujian.py supaya intonasinya ceria.
 tts = TTS(model_dir=model); gaya = tts.get_voice_style(voice_name=suara)
 telinga = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=8)
 SR = tts.sample_rate
