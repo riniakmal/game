@@ -11,6 +11,7 @@ Demo: https://riniakmal.github.io/game/ (diperbarui otomatis setiap push ke `mai
 Kendali: sentuh kiri/tengah/kanan layar, atau tombol panah; di game balon, sentuh balonnya; di kereta, sentuh peti berurutan. Spasi mengulang suara.
 
 - `src/materi.js`: isi pelajaran dan level (tambah topik di sini)
+- `src/mobil/`: garasi, mobil dan motor, jelajah Desa Ciburial (`ciburial.js` dunia, `tempat.js`, `peta.js`, `misi.js`, `orang.js`, `suara.js`). Peta dibuat oleh `scripts/ciburial/olah.mjs` dari OpenStreetMap (ODbL) dan Terrain Tiles; kendaraan oleh `scripts/mobil/`
 - `src/balapan.js`: panggung 3D dan mesin balap; `src/balon.js`: tangkap balon; `src/kereta.js`: kereta kata; `src/dunia.js`: pemandangan; `src/model.js`: karakter dan mobil
 - `src/aplikasi.js`, `scripts/sw.template.js`, `public/manifest.webmanifest`: pasang di HP dan main tanpa internet
 - `src/musik.js`: musik latar gubahan sendiri (WebAudio)

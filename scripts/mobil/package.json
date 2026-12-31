@@ -2,7 +2,7 @@
   "name": "olah-mobil",
   "private": true,
   "version": "1.0.0",
-  "description": "Pengolah model mobil 3D untuk public/mobil. Unduh model aslinya (lihat public/mobil/KREDIT.txt) sesuai jalur di daftar.mjs, lalu: npm install && node bangun.mjs <folder_keluar>",
+  "description": "Pengolah model mobil 3D untuk public/mobil. Unduh model aslinya (lihat public/mobil/KREDIT.txt) sesuai jalur di daftar.mjs, lalu: npm install && node bangun.mjs <folder_keluar> (mobil) dan node motor.mjs <folder_keluar> (motor, truk pasir)",
   "type": "module",
   "dependencies": {
     "@gltf-transform/core": "^4.5.1",

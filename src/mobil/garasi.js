@@ -32,8 +32,10 @@ export class Garasi {
   semua(kel) { const n = bisaDibuka(this.mobil).filter((x) => x.startsWith(kel)), v = !n.some((x) => this.target[x]); n.forEach((x) => this.alihkan(x, v)); return v; }
   punya(kel) { return !!this.mobil && bisaDibuka(this.mobil).some((x) => x.startsWith(kel)); }
   alihLampu() { this.lampu = !this.lampu; bunyikan.klik(); return this.lampu; }
-  alihMesin() { if (this.mesin?.nyala) { this.matikanMesin(); return false; } this.mesin = new Mesin(/truk|bus/.test(this.mobil.userData.data.id) ? 1.5 : 1); this.mesin.hidup(); this.gas = 1; return true; }
-  matikanMesin() { this.mesin?.mati(); this.mesin = null; }
+  alihMesin() { if (this.mesin?.nyala) { this.matikanMesin(); return false; } this.mesin = new Mesin(this.mobil.userData.data.id); this.mesin.hidup(); this.gas = 0; this.putaran = 0; return true; }
+  matikanMesin() { this.mesin?.buang(); this.mesin = null; this.digas = false; }
+  /** Tahan untuk menggas; mesin dihidupkan dulu bila masih mati. */
+  gasTahan(v) { if (v && !this.mesin) this.alihMesin(); this.digas = v; }
   klakson() { this.goyang = 0.6; return bunyikan.klakson(this.mobil.userData.data.klakson); }
 
   tekan(e) { this.jari.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); this.sentuhan = true; if (this.jari.size > 1) this.banyak = true; }
@@ -62,8 +64,8 @@ export class Garasi {
     this.putarRoda = Math.max(0, this.putarRoda - dt * 7); u.roda.forEach((r) => { r.rotation.order = 'YXZ'; r.rotation.x -= this.putarRoda * dt; if (r.name[5] === 'd') r.rotation.y = lerp(r.rotation.y, Math.sin(this.t * 5) * 0.4 * this.belok, 8, dt); }); this.belok = Math.max(0, this.belok - dt * 0.5);
     if (u.bagian.setir) { const s = u.bagian.setir; s.userData.q ??= s.quaternion.clone(); s.quaternion.copy(s.userData.q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0.36, 0.93), Math.sin(this.t * 5) * 0.9 * this.belok)); }
     if (u.bagian.jok) { this.lompat = Math.max(0, (this.lompat ?? 0) - dt * 2.2); u.bagian.jok.position.y = Math.abs(Math.sin(this.lompat * Math.PI * 2)) * 0.05 * this.lompat; }
-    this.goyang = Math.max(0, this.goyang - dt); this.masuk = Math.max(0, this.masuk - dt * 2.5); const getar = this.mesin?.nyala ? Math.sin(this.t * 60) * 0.0012 : 0; g.position.y = getar; g.rotation.z = Math.sin(this.t * 22) * 0.006 * this.goyang; if (u.bagian.mesin) u.bagian.mesin.rotation.z = getar * 6;
-    if (this.mesin) { this.gas = Math.max(0, this.gas - dt * 1.1); this.mesin.atur(Math.sin(Math.min(1, this.gas) * Math.PI) * 0.75, 0.1); }
+    this.goyang = Math.max(0, this.goyang - dt); this.masuk = Math.max(0, this.masuk - dt * 2.5); const getar = this.mesin?.nyala ? Math.sin(this.t * 60) * (0.0012 + 0.002 * (this.putaran ?? 0)) : 0; g.position.y = getar; g.rotation.z = Math.sin(this.t * 22) * 0.006 * this.goyang; if (u.bagian.mesin) u.bagian.mesin.rotation.z = getar * 6;
+    if (this.mesin) { const w = this.mesin.w; this.putaran = this.digas ? Math.min(1, this.putaran + dt * w.lincah * 0.13) : Math.max(0, this.putaran - dt * w.lincah * 0.16); this.mesin.atur(w.diam + (w.maks - w.diam) * this.putaran * (this.putaran > 0.97 ? 0.94 + 0.06 * Math.sign(Math.sin(this.t * 70)) : 1), this.digas ? 1 : 0.04); }
     for (const [n, v] of [['lampu_dpn', 3.2], ['lampu_blk', 2.4], ['sein_dpn', 0], ['sein_blk', 0]]) nyalakan(g, n, this.lampu ? v || (Math.sin(this.t * 9) > 0 ? 2 : 0) : 0);
     const luar = this.mode === 'luar'; this.dalam.intensity = luar ? 0.8 : 2.6; this.dalam.position.set(0, u.kotak.max.y - 0.28, u.mata.z + 0.35);
     // Kamera

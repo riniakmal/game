@@ -1,0 +1,122 @@
+import * as THREE from 'three';
+import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
+// Dunia Desa Ciburial: jalan, bangunan, dan lahan dari OpenStreetMap, ketinggian dari Terrain Tiles. Digambar per petak di sekitar pemain.
+const PETAK = 128, jepit = THREE.MathUtils.clamp, SEL = 32;
+const acakan = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const bintik = (x, w, h, n, ws) => { for (let i = 0; i < n; i++) { x.fillStyle = ws[i % ws.length]; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); } };
+export function papanNama(teks, latar, w, h) { const t = kanvas(512, Math.round(512 * h / w), (x) => { const { width: W, height: H } = x.canvas; x.fillStyle = latar; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; let p = H * 0.8; do { x.font = `800 ${--p}px "Baloo 2", sans-serif`; } while (x.measureText(teks).width > W * 0.9); x.fillText(teks, W / 2, H * 0.57); }); return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); }
+
+/** Kumpulan bentuk berwarna yang disatukan jadi satu mesh. */
+export class Kumpul {
+  constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
+  tambah(g, warna, x = 0, y = 0, z = 0, ry = 0, s = 1) {
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s)), nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3(), o = this.p.length / 3, P = g.attributes.position, N = g.attributes.normal, w = new THREE.Color(warna);
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); this.p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); this.n.push(v.x, v.y, v.z); this.c.push(w.r, w.g, w.b); }
+    if (g.index) for (let i = 0; i < g.index.count; i++) this.i.push(o + g.index.array[i]); else for (let i = 0; i < P.count; i++) this.i.push(o + i); return this;
+  }
+  kotak(w, x, y, z, a, b, c, ry = 0) { return this.tambah(satu, w, x, y + b / 2, z, ry, [a, b, c]); }
+  /** Segi empat a-b-c-d berlawanan jarum jam. */
+  bidang(w, a, b, c, d, n) { const o = this.p.length / 3; this.p.push(...a, ...b, ...c, ...(d ?? [])); for (let k = 0; k < (d ? 4 : 3); k++) { this.n.push(...n); this.c.push(w.r, w.g, w.b); } this.i.push(o, o + 1, o + 2); if (d) this.i.push(o, o + 2, o + 3); }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); return g; }
+}
+export const satu = new THREE.BoxGeometry(1, 1, 1), tabung = new THREE.CylinderGeometry(1, 1, 1, 12), kerucut = new THREE.ConeGeometry(1, 1, 12), daun = new THREE.IcosahedronGeometry(1, 1), bola = new THREE.IcosahedronGeometry(1, 2);
+const W = (h) => new THREE.Color(h), LAHAN = ['#86a856', '#55753a', '#98a04e', '#a7a57e', '#7dbb5c', '#4f9fc4'].map(W), DINDING = ['#f3e6cc', '#e9ece6', '#f1d7c4', '#dbe6ec', '#f4ecd4', '#cfe0cf', '#f6f3ea', '#e6c9a8'].map(W), ATAP = ['#a5482f', '#8f3f2c', '#7a5242', '#b65a35', '#6d6a68', '#97513a'].map(W), KACA = W('#4f7285'), PINTU = W('#6b452b'), PUTIH = W('#f7f5ef'), TANAHJ = W('#8d8462');
+
+export async function muatPeta() {
+  const r = await fetch(`${import.meta.env.BASE_URL}peta/ciburial.bin`); if (!r.ok) throw new Error(`peta ${r.status}`); const u = gunzipSync(new Uint8Array(await r.arrayBuffer())), n = new DataView(u.buffer, u.byteOffset).getUint32(0, true), k = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + n))), A = { Int16Array, Uint16Array, Uint8Array }; const L = {}; for (const [q, [t, o, l]] of Object.entries(k.larik)) L[q] = new A[t](u.slice(8 + n + o, 8 + n + o + l * A[t].BYTES_PER_ELEMENT).buffer);
+  const H = new Float32Array(L.tinggi.length); for (let i = 0, v = 0; i < H.length; i++) { v = i % k.NX ? v + L.tinggi[i] : L.tinggi[i]; H[i] = v / 50; }
+  const N = L.simpul.length / 3, sx = new Float32Array(N), sz = new Float32Array(N), sy = new Float32Array(N), tetangga = Array.from({ length: N }, () => []), jalan = []; for (let i = 0; i < N; i++) { sx[i] = L.simpul[i * 3] / 10; sz[i] = L.simpul[i * 3 + 1] / 10; sy[i] = L.simpul[i * 3 + 2] / 50; }
+  for (let i = 0; i < L.jalan.length;) { const [m, w, nm, kls] = L.jalan.subarray(i, i + 4), p = L.jalan.subarray(i + 4, i + 4 + m); i += 4 + m; const j = { w: w / 10, nama: k.nama[nm], kls, p }; jalan.push(j); for (let q = 1; q < m; q++) { const a = p[q - 1], b = p[q], l = Math.hypot(sx[a] - sx[b], sz[a] - sz[b]); tetangga[a].push({ k: b, l, j }); tetangga[b].push({ k: a, l, j }); } }
+  const rumah = []; for (let i = 0; i < L.rumah.length; i += 7) { const [x, z, w, d, a, lt, hadap] = L.rumah.subarray(i, i + 7); rumah.push({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, a: a / 1000, lt, hadap, no: i / 7 }); }
+  return { ...k, H, sx, sz, sy, tetangga, jalan, rumah, lahan: L.lahan, N };
+}
+
+export class Ciburial {
+  constructor(scene, P) {
+    this.scene = scene; this.P = P; this.petak = new Map(); this.antre = []; this.batas = { x0: P.B.x0 + 24, x1: P.B.x1 - 24, z0: P.B.z0 + 24, z1: P.B.z1 - 24 }; this.tetap = { kotak: [], bulat: [], tanjak: [] };
+    // Ruas jalan per sel, untuk tinggi permukaan dan pencarian jalan terdekat
+    this.ruas = []; this.sel = new Map(); const { sx, sz } = P; for (const j of P.jalan) for (let q = 1; q < j.p.length; q++) { const a = j.p[q - 1], b = j.p[q], id = this.ruas.push([a, b, j]) - 1, m = j.w / 2 + 3; for (let x = Math.floor((Math.min(sx[a], sx[b]) - m) / SEL); x <= Math.floor((Math.max(sx[a], sx[b]) + m) / SEL); x++) for (let z = Math.floor((Math.min(sz[a], sz[b]) - m) / SEL); z <= Math.floor((Math.max(sz[a], sz[b]) + m) / SEL); z++) { const k = x * 4096 + z; this.sel.has(k) ? this.sel.get(k).push(id) : this.sel.set(k, [id]); } }
+    const kp = (x, z) => `${Math.floor(x / PETAK)},${Math.floor(z / PETAK)}`, masuk = (m, k, v) => (m.has(k) ? m.get(k).push(v) : m.set(k, [v])); this.rumahP = new Map(); this.ruasP = new Map(); this.simpangP = new Map();
+    for (const r of P.rumah) { r.c = Math.cos(r.a); r.s = Math.sin(r.a); masuk(this.rumahP, kp(r.x, r.z), r); }
+    // Sisi pita jalan dihitung per jalan supaya sambungannya rapat
+    for (const j of P.jalan) { let v = 0; const m = j.p.length, tepi = []; for (let q = 0; q < m; q++) { const a = j.p[Math.max(0, q - 1)], b = j.p[Math.min(m - 1, q + 1)]; let dx = sx[b] - sx[a], dz = sz[b] - sz[a]; const l = Math.hypot(dx, dz) || 1; if (q) v += Math.hypot(sx[j.p[q]] - sx[j.p[q - 1]], sz[j.p[q]] - sz[j.p[q - 1]]); tepi.push([dz / l, -dx / l, v]); } for (let q = 1; q < m; q++) masuk(this.ruasP, kp((sx[j.p[q]] + sx[j.p[q - 1]]) / 2, (sz[j.p[q]] + sz[j.p[q - 1]]) / 2), [j, q, tepi]); }
+    for (let i = 0; i < P.N; i++) if (P.tetangga[i].length > 2) masuk(this.simpangP, kp(sx[i], sz[i]), i);
+    // Bahan
+    const rumput = kanvas(256, 256, (x) => { x.fillStyle = '#dcdcdc'; x.fillRect(0, 0, 256, 256); bintik(x, 256, 256, 7000, ['#c2c2c2', '#f2f2f2', '#cfcfcf', '#ffffff']); }), aspal = kanvas(512, 512, (x) => { x.fillStyle = '#54575b'; x.fillRect(0, 0, 512, 512); bintik(x, 512, 512, 26000, ['#45484c', '#63666a', '#4d5054', '#6b6e72']); x.fillStyle = '#e9e9e4'; x.fillRect(124, 40, 7, 230); x.fillRect(124, 350, 7, 120); x.fillRect(8, 0, 5, 512); x.fillRect(243, 0, 5, 512); });
+    this.mTanah = new THREE.MeshStandardMaterial({ vertexColors: true, map: rumput, roughness: 1 }); this.mAspal = new THREE.MeshStandardMaterial({ map: aspal, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); this.mBangun = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+    const p1 = new Kumpul().tambah(tabung, '#7a5a3c', 0, 1.6, 0, 0, [0.2, 3.2, 0.2]); for (const [a, b, c, r, w] of [[0, 4.3, 0, 1.9, '#4c8a3b'], [1.1, 3.6, 0.5, 1.25, '#5b9a45'], [-0.9, 3.8, -0.7, 1.3, '#437d35']]) p1.tambah(daun, w, a, b, c, a, [r, r * 0.86, r]); const p2 = new Kumpul().tambah(tabung, '#6b4f38', 0, 3, 0, 0, [0.19, 6, 0.19]); for (const [y, r, h] of [[5, 1.9, 3], [6.9, 1.45, 2.7], [8.6, 0.95, 2.4]]) p2.tambah(new THREE.ConeGeometry(1, 1, 7), y > 6 ? '#3c7343' : '#336638', 0, y, 0, y, [r, h, r]);
+    const p3 = new Kumpul().tambah(new THREE.CylinderGeometry(1, 1, 1, 6), '#9aa35a', 0, 1.1, 0, 0, [0.13, 2.2, 0.13]); for (let k = 0; k < 6; k++) { const a = k * 1.05; p3.tambah(new THREE.ConeGeometry(1, 1, 4), k % 2 ? '#7fb648' : '#6aa33d', Math.cos(a) * 0.75, 2.35, Math.sin(a) * 0.75, -a, [1.15, 0.5, 0.26]); }
+    this.gPohon = [p1.geo(), p2.geo(), p3.geo()]; this.mPohon = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }); this.jauh();
+  }
+  /** Tanah kasar untuk perbukitan jauh; bagian yang sudah punya petak rinci tidak digambar. */
+  jauh() {
+    const { P } = this, L = 64, TB = 1600, nx = Math.round((P.B.x1 - P.B.x0 + TB * 2) / L) + 1, nz = Math.round((P.B.z1 - P.B.z0 + TB * 2) / L) + 1, p = [], c = [], i = []; for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) { const x = P.B.x0 - TB + a * L, z = P.B.z0 - TB + b * L, w = LAHAN[this.jenisLahan(x, z)]; p.push(x, this.tanah(x, z) - 1.5, z); c.push(w.r * 0.92, w.g * 0.92, w.b * 0.92); if (a && b) { const o = b * nx + a; i.push(o - nx - 1, o - 1, o, o - nx - 1, o, o - nx); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(i); g.computeVertexNormals(); this.kosong = { value: new THREE.Vector4(0, 0, 0, 0) };
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }); m.onBeforeCompile = (s) => { s.uniforms.kosong = this.kosong; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ = position.xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ; uniform vec4 kosong;').replace('void main() {', 'void main() { if (vXZ.x > kosong.x && vXZ.x < kosong.z && vXZ.y > kosong.y && vXZ.y < kosong.w) discard;'); };
+    this.scene.add(new THREE.Mesh(g, m));
+  }
+  jenisLahan(x, z) { const { P } = this, i = jepit(Math.floor((x - P.B.x0) / P.SL), 0, P.LX - 1), j = jepit(Math.floor((z - P.B.z0) / P.SL), 0, P.LZ - 1); return P.lahan[j * P.LX + i]; }
+  tanah(x, z) { const { P } = this, { H, NX, NZ, S } = P, i = jepit((x - P.B.x0) / S, 0, NX - 1.001), j = jepit((z - P.B.z0) / S, 0, NZ - 1.001), a = i | 0, b = j | 0, u = i - a, v = j - b, o = b * NX + a; return u + v < 1 ? H[o] + (H[o + 1] - H[o]) * u + (H[o + NX] - H[o]) * v : H[o + NX + 1] + (H[o + NX] - H[o + NX + 1]) * (1 - u) + (H[o + 1] - H[o + NX + 1]) * (1 - v); }
+  /** Jalan terdekat dalam ~30 m: { d (jarak ke tepi, negatif = di jalan), y, j, a, b, t } atau null. */
+  jalanDekat(x, z, luas = 0) {
+    const { sx, sz, sy } = this.P; let h = null; const lihat = (k) => { for (const id of this.sel.get(k) ?? []) { const [a, b, j] = this.ruas[id], dx = sx[b] - sx[a], dz = sz[b] - sz[a], t = jepit(((x - sx[a]) * dx + (z - sz[a]) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - sx[a] - dx * t, z - sz[a] - dz * t) - j.w / 2; if (!h || d < h.d) h = { d, y: sy[a] + (sy[b] - sy[a]) * t, j, a, b, t }; } };
+    const i = Math.floor(x / SEL), q = Math.floor(z / SEL); for (let a = -luas; a <= luas; a++) for (let b = -luas; b <= luas; b++) lihat((i + a) * 4096 + q + b); return h;
+  }
+  tinggi(x, z) {
+    const h = this.jalanDekat(x, z); let y; if (h && h.d <= 0) y = h.y + 0.03; else { y = this.tanah(x, z); if (h && h.d < 2.5) y = h.y + (y - h.y) * h.d / 2.5; }
+    if (!h || h.d > 0) for (const l of Object.values(this.P.lot)) { const dx = x - l[0], dz = z - l[1]; if (dx * dx + dz * dz > 2500) continue; const c = Math.cos(l[3]), s = Math.sin(l[3]), v = -dx * s + dz * c; if (Math.abs(dx * c + dz * s) < l[4] / 2 && v > -l[5] / 2 && v < l[5] / 2 + 2) y = l[2]; }
+    for (const t of this.tetap.tanjak) { const dx = x - t.x, dz = z - t.z, a = dx * t.c - dz * t.s, b = dx * t.s + dz * t.c; if (Math.abs(a) < t.w / 2 && Math.abs(b) < t.l / 2) y = Math.max(y, t.y + t.h * (0.5 - b / t.l)); } return y;
+  }
+  diAspal(x, z) { const h = this.jalanDekat(x, z); if (h && h.d < 0.5) return h.j; for (const l of Object.values(this.P.lot)) { const dx = x - l[0], dz = z - l[1], c = Math.cos(l[3]), s = Math.sin(l[3]); if (Math.abs(dx * c + dz * s) < l[4] / 2 && Math.abs(-dx * s + dz * c) < l[5] / 2 + 1.5) return true; } return null; }
+
+  bangun(i, j) {
+    const x0 = i * PETAK, z0 = j * PETAK, { P } = this, { sx, sz, sy } = P, kunci = `${i},${j}`, S = P.S, n = PETAK / S, g = new THREE.Group(), kotak = [], bulat = [], r = acakan(((i + 97) * 7919 + (j + 131) * 104729) % 2147483646 + 1);
+    // Tanah
+    const p = [], nr = [], c = [], uv = [], id = []; for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) { const x = x0 + a * S, z = z0 + b * S, y = this.tanah(x, z), ex = this.tanah(x + S, z) - this.tanah(x - S, z), ez = this.tanah(x, z + S) - this.tanah(x, z - S), l = Math.hypot(ex, 2 * S, ez), t = this.jenisLahan(x + (Math.sin(z * 0.31) * 5), z + Math.sin(x * 0.27) * 5), w = LAHAN[t], q = 0.93 + 0.12 * Math.sin(x * 0.11 + Math.sin(z * 0.07) * 2) * Math.cos(z * 0.09) - (l > 19 ? 0.1 : 0); p.push(x, y, z); nr.push(-ex / l, 2 * S / l, -ez / l); uv.push(x / 7, z / 7); c.push(w.r * q, w.g * q, w.b * q); if (a < n && b < n) { const o = b * (n + 1) + a; id.push(o, o + n + 1, o + 1, o + 1, o + n + 1, o + n + 2); } }
+    // Jalan dan bahunya
+    const rp = [], ru = [], ri = [], rn = []; const titik = (x, y, z, u, v) => { rp.push(x, y, z); rn.push(0, 1, 0); ru.push(u, v); return rp.length / 3 - 1; }, bahu = (x, y, z) => { p.push(x, y, z); nr.push(0, 1, 0); uv.push(x / 7, z / 7); c.push(TANAHJ.r, TANAHJ.g, TANAHJ.b); return p.length / 3 - 1; };
+    for (const [jl, q, tepi] of this.ruasP.get(kunci) ?? []) { const hw = jl.w / 2, garis = jl.w > 6.3, u0 = garis ? 0 : 0.52, u1 = garis ? 0.5 : 0.52 + 0.46 * Math.min(1, jl.w / 8), naik = 0.02 + jl.w * 0.003, T = [q - 1, q].map((e) => { const s = jl.p[e], [nx, nz, v] = tepi[e], L = [sx[s] + nx * hw, sz[s] + nz * hw], R = [sx[s] - nx * hw, sz[s] - nz * hw], y = sy[s] + naik, bl = [L[0] + nx * 2.6, L[1] + nz * 2.6], br = [R[0] - nx * 2.6, R[1] - nz * 2.6]; return [titik(L[0], y, L[1], u0, v / 14), titik(R[0], y, R[1], u1, v / 14), bahu(L[0], y - 0.03, L[1]), bahu(bl[0], Math.min(this.tanah(...bl) - 0.02, y + 0.6), bl[1]), bahu(R[0], y - 0.03, R[1]), bahu(br[0], Math.min(this.tanah(...br) - 0.02, y + 0.6), br[1])]; }), [A, B] = T; ri.push(A[0], A[1], B[0], A[1], B[1], B[0]); id.push(A[3], A[2], B[3], A[2], B[2], B[3], A[4], A[5], B[4], A[5], B[5], B[4]); }
+    for (const s of this.simpangP.get(kunci) ?? []) { const h = Math.max(...P.tetangga[s].map((t) => t.j.w)) / 2 * 1.02, o = titik(sx[s], sy[s] + 0.055, sz[s], 0.75, 0.5); for (let k = 0; k <= 12; k++) { const a = k / 12 * 6.2832, x = sx[s] + Math.cos(a) * h, z = sz[s] + Math.sin(a) * h, d = this.jalanDekat(x, z); titik(x, (d && d.d < 0.3 ? d.y : sy[s]) + 0.055, z, 0.75 + Math.cos(a) * 0.2, 0.5 + Math.sin(a) * 0.2); if (k) ri.push(o, o + k + 1, o + k); } }
+    const mesh = (P1, N1, C1, U1, I1, m) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P1, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(N1, 3)); if (C1) q.setAttribute('color', new THREE.Float32BufferAttribute(C1, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U1, 2)); q.setIndex(I1); const o = new THREE.Mesh(q, m); o.receiveShadow = true; g.add(o); return o; };
+    mesh(p, nr, c, uv, id, this.mTanah); if (ri.length) mesh(rp, rn, null, ru, ri, this.mAspal);
+    // Bangunan
+    const K = new Kumpul(); for (const R of this.rumahP.get(kunci) ?? []) { this.rumah(K, R); kotak.push({ x: R.x, z: R.z, c: R.c, s: R.s, w: R.w / 2, d: R.d / 2, h: R.y1, r: Math.hypot(R.w, R.d) / 2 }); } if (K.i.length) { const o = new THREE.Mesh(K.geo(), this.mBangun); o.castShadow = o.receiveShadow = true; g.add(o); }
+    // Pohon
+    const isi = [[], [], []], peluang = [0.2, 1, 0.3, 0.18, 0.1, 0]; for (let b = 0; b < PETAK; b += 11) for (let a = 0; a < PETAK; a += 11) { const x = x0 + a + r() * 11, z = z0 + b + r() * 11, t = this.jenisLahan(x, z), k = r(), u = 0.75 + r() * 0.7, jn = r(); if (k > peluang[t] * 0.8) continue; const jl = this.jalanDekat(x, z, 0); if (jl && jl.d < 1.9) continue; if (kotak.some((q) => { const dx = x - q.x, dz = z - q.z; return Math.abs(dx * q.c + dz * q.s) < q.w + 1.4 && Math.abs(-dx * q.s + dz * q.c) < q.d + 1.4; }) || this.diLot(x, z, 3)) continue; const e = t === 1 ? (jn < 0.55 ? 1 : 0) : t === 2 ? (jn < 0.65 ? 2 : 0) : jn < 0.2 ? 2 : jn < 0.3 ? 1 : 0; isi[e].push(new THREE.Matrix4().compose(new THREE.Vector3(x, this.tanah(x, z) - 0.15, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), jn * 40), new THREE.Vector3(u, u * (0.9 + jn * 0.25), u))); bulat.push({ x, z, r: (e === 2 ? 0.15 : 0.24) * u, lentur: e === 2 }); }
+    isi.forEach((m, k) => { if (!m.length) return; const o = new THREE.InstancedMesh(this.gPohon[k], this.mPohon, m.length); m.forEach((q, e) => o.setMatrixAt(e, q)); o.castShadow = true; o.computeBoundingSphere(); g.add(o); });
+    g.traverse((o) => { o.matrixAutoUpdate = false; }); this.scene.add(g); this.petak.set(kunci, { g, kotak, bulat, i, j });
+  }
+  diLot(x, z, m) { for (const l of Object.values(this.P.lot)) { const dx = x - l[0], dz = z - l[1], c = Math.cos(l[3]), s = Math.sin(l[3]); if (Math.abs(dx * c + dz * s) < l[4] / 2 + m && Math.abs(-dx * s + dz * c) < l[5] / 2 + m) return true; } return false; }
+  rumah(K, R) {
+    const { x, z, w, d, c, s, no } = R, q = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], D = (u, v, y) => [x + u * c - v * s, y, z + u * s + v * c], h = q.map(([u, v]) => this.tanah(...((e) => [e[0], e[2]])(D(u, v, 0)))), lo = Math.min(...h) - 0.6, y0 = Math.max(...h) * 0.75 + Math.min(...h) * 0.25 + 0.15, y1 = y0 + R.lt * 3.05, dw = DINDING[(no * 7) % 8], at = ATAP[(no * 5) % 6]; R.y1 = y1; const N = (u, v) => [u * c - v * s, 0, u * s + v * c];
+    for (let k = 0; k < 4; k++) { const [a, b] = q[k], [e, f] = q[(k + 1) % 4], n = N(...[[0, -1], [1, 0], [0, 1], [-1, 0]][k]); K.bidang(dw, D(e, f, lo), D(a, b, lo), D(a, b, y1), D(e, f, y1), n); }
+    // Atap: datar untuk gedung besar, limas untuk rumah
+    if (R.lt > 2 || w * d > 330) { K.bidang(W2, D(-w / 2, d / 2, y1), D(w / 2, d / 2, y1), D(w / 2, -d / 2, y1), D(-w / 2, -d / 2, y1), [0, 1, 0]); for (let k = 0; k < 4; k++) { const [a, b] = q[k], [e, f] = q[(k + 1) % 4], n = N(...[[0, -1], [1, 0], [0, 1], [-1, 0]][k]); K.bidang(PUTIH, D(e * 1.01, f * 1.01, y1 - 0.2), D(a * 1.01, b * 1.01, y1 - 0.2), D(a * 1.01, b * 1.01, y1 + 0.5), D(e * 1.01, f * 1.01, y1 + 0.5), n); } }
+    else { const t = Math.min(w, d) * 0.3, e = 0.55, U = w / 2 + e, V = d / 2 + e, yb = y1 - 0.12, pj = w > d, r = Math.abs(w - d) / 2, A = pj ? D(-r, 0, y1 + t) : D(0, -r, y1 + t), B = pj ? D(r, 0, y1 + t) : D(0, r, y1 + t), a = D(-U, -V, yb), b = D(U, -V, yb), f = D(U, V, yb), g = D(-U, V, yb), mr = 0.83, ml = 0.55, n = (u, v) => { const m = N(u, v); return [m[0] * ml, mr, m[2] * ml]; };
+      if (pj) { K.bidang(at, b, a, A, B, n(0, -1)); K.bidang(at, g, f, B, A, n(0, 1)); K.bidang(at, f, b, B, null, n(1, 0)); K.bidang(at, a, g, A, null, n(-1, 0)); } else { K.bidang(at, b, a, A, null, n(0, -1)); K.bidang(at, g, f, B, null, n(0, 1)); K.bidang(at, f, b, A, B, n(1, 0)); K.bidang(at, a, g, B, A, n(-1, 0)); } }
+    // Jendela dan pintu di sisi depan dan belakang
+    for (const [sisi, dpn] of [[R.hadap, true], [(R.hadap + 2) % 4, false]]) { const L = sisi % 2 ? d : w, T = (sisi % 2 ? w : d) / 2 + 0.04, F = (e, y) => sisi === 0 ? D(e, T, y) : sisi === 1 ? D(T, -e, y) : sisi === 2 ? D(-e, -T, y) : D(-T, e, y), n = N(...[[0, 1], [1, 0], [0, -1], [-1, 0]][sisi]), kt = (m, e0, e1, a, b) => K.bidang(m, F(e0, a), F(e1, a), F(e1, b), F(e0, b), n), m = Math.min(8, Math.max(2, Math.round(L / 3.2))); for (let l = 0; l < R.lt; l++) for (let k = 0; k < m; k++) { const e = (k + 0.5) / m * L - L / 2, b = y0 + l * 3.05; if (dpn && !l && k === (m >> 1)) kt(PINTU, e - 0.5, e + 0.5, y0, y0 + 2.1); else kt(KACA, e - 0.62, e + 0.62, b + 1, b + 2.2); } }
+  }
+  /** Muat petak di sekitar pemain sedikit demi sedikit. */
+  langkah(x, z, semua) {
+    const i = Math.floor(x / PETAK), j = Math.floor(z / PETAK), J = this.jangkau ?? 3; if (i !== this.pi || j !== this.pj || semua) {
+      this.pi = i; this.pj = j; this.antre = []; for (let a = -J; a <= J; a++) for (let b = -J; b <= J; b++) { const X = i + a, Z = j + b; if (X * PETAK < this.P.B.x0 || (X + 1) * PETAK > this.P.B.x1 || Z * PETAK < this.P.B.z0 || (Z + 1) * PETAK > this.P.B.z1) continue; if (!this.petak.has(`${X},${Z}`)) this.antre.push([Math.max(Math.abs(a), Math.abs(b)) * 10 + Math.abs(a) + Math.abs(b), X, Z]); } this.antre.sort((a, b) => b[0] - a[0]);
+      for (const [k, q] of this.petak) if (Math.max(Math.abs(q.i - i), Math.abs(q.j - j)) > J + 1) { this.scene.remove(q.g); q.g.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); this.petak.delete(k); }
+    }
+    for (let k = semua ? 99 : 1; k-- && this.antre.length;) { const [, a, b] = this.antre.pop(); this.bangun(a, b); }
+    let c = -1; for (let k = 0; k <= J; k++) { let penuh = true; for (let a = -k; a <= k && penuh; a++) for (let b = -k; b <= k; b++) { const X = i + a, Z = j + b; if (X * PETAK >= this.P.B.x0 && (X + 1) * PETAK <= this.P.B.x1 && Z * PETAK >= this.P.B.z0 && (Z + 1) * PETAK <= this.P.B.z1 && !this.petak.has(`${X},${Z}`)) { penuh = false; break; } } if (!penuh) break; c = k; } const B = this.P.B; this.kosong.value.set(Math.max(B.x0, (i - c) * PETAK), Math.max(B.z0, (j - c) * PETAK), Math.min(B.x1, (i + c + 1) * PETAK), Math.min(B.z1, (j + c + 1) * PETAK));
+  }
+  /** Benda padat di sekitar titik. kotak: {x,z,c,s,w,d,h}, bulat: {x,z,r}. */
+  dekat(x, z, r) {
+    const h = { kotak: [], bulat: [] }, isi = (q) => { for (const b of q.kotak) if (Math.abs(b.x - x) < r + b.r && Math.abs(b.z - z) < r + b.r) h.kotak.push(b); for (const b of q.bulat) if (Math.abs(b.x - x) < r + b.r && Math.abs(b.z - z) < r + b.r) h.bulat.push(b); }; isi(this.tetap);
+    for (let i = Math.floor((x - 30) / PETAK); i <= Math.floor((x + 30) / PETAK); i++) for (let j = Math.floor((z - 30) / PETAK); j <= Math.floor((z + 30) / PETAK); j++) { const q = this.petak.get(`${i},${j}`); if (q) isi(q); } return h;
+  }
+  simpulDekat(x, z, lebar = 0) { const { sx, sz, tetangga, N } = this.P; let m = [1e12, 0]; for (let i = 0; i < N; i++) { const d = (sx[i] - x) ** 2 + (sz[i] - z) ** 2; if (d < m[0] && (!lebar || tetangga[i].some((t) => t.j.w >= lebar))) m = [d, i]; } return m[1]; }
+  /** Jalur terpendek (A*) sebagai daftar simpul. */
+  rute(dari, ke) {
+    const { sx, sz, tetangga, N } = this.P, g = new Float32Array(N).fill(1e9), asal = new Int32Array(N).fill(-1), T = [], h = (i) => Math.hypot(sx[i] - sx[ke], sz[i] - sz[ke]); const dorong = (f, i) => { let k = T.push([f, i]) - 1; while (k) { const q = (k - 1) >> 1; if (T[q][0] <= T[k][0]) break; [T[q], T[k]] = [T[k], T[q]]; k = q; } }, tarik = () => { const a = T[0], z = T.pop(); if (T.length) { T[0] = z; let k = 0; for (;;) { let q = 2 * k + 1; if (q >= T.length) break; if (q + 1 < T.length && T[q + 1][0] < T[q][0]) q++; if (T[k][0] <= T[q][0]) break; [T[q], T[k]] = [T[k], T[q]]; k = q; } } return a; };
+    g[dari] = 0; dorong(h(dari), dari); while (T.length) { const [f, i] = tarik(); if (i === ke) break; if (f > g[i] + h(i) + 0.01) continue; for (const t of tetangga[i]) { const b = g[i] + t.l * (t.j.w < 4.5 ? 1.5 : 1); if (b < g[t.k] - 0.001) { g[t.k] = b; asal[t.k] = i; dorong(b + h(t.k), t.k); } } } if (g[ke] > 1e8) return []; const p = []; for (let i = ke; i >= 0; i = asal[i]) p.push(i); return p.reverse();
+  }
+}
+const W2 = W('#b9b6b0');

@@ -1,4 +1,4 @@
-KREDIT MOBIL 3D - BALAP PINTAR
+KREDIT MOBIL DAN MOTOR 3D - BALAP PINTAR
 
 Semua model di folder ini berlisensi Creative Commons Attribution 4.0 (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
@@ -21,7 +21,16 @@ angkot.glb  "Suzuki Carry Minivan" oleh ProPolyModels
             https://sketchfab.com/3d-models/5c0007c0c6ed4d298b8c80646efa09d2
 bus.glb     "indonesian bus Ecoline" oleh agungkuncoro13021986
             https://sketchfab.com/3d-models/fda12812ab1147b79c1a6c7aa3adc5f8
+pasir.glb   dari model yang sama dengan truk.glb; baknya dibuat sendiri
+balap.glb   "Suzuki Motorcycle" oleh 3d.tech
+            https://sketchfab.com/3d-models/f1ac66f82029492b9f1cb72e34787b6c
+cross.glb   "Yz250" oleh e-restrepo1114
+            https://sketchfab.com/3d-models/127c9d767260468f821da3cba9d7db7e
+matic.glb   "scooter" oleh TiqKai (barang bawaannya dilepas)
+            https://sketchfab.com/3d-models/c1cd90e4a11c43b0bcab34a6fac6c9c7
+bebek.glb   "SYM E-SR 110 Moped (Honda EX5)" oleh Bandit.545 (hasil pindai; diluruskan, spion diganti)
+            https://sketchfab.com/3d-models/518a7d5a4a0b41218650ee0823320f5a
 
 Perubahan: model dipisah per bagian supaya pintu, kap, bagasi, dan roda bisa bergerak; setir dipindah ke kanan; logo dan
 lencana merek dihapus; kursi, setir, pelat nomor, stiker, dan cat ditambah atau diganti; ukuran berkas diperkecil.
-Caranya ada di folder scripts/mobil. Nama mobil di game sengaja umum; tidak ada hubungan dengan merek mobil mana pun.
+Caranya ada di folder scripts/mobil. Nama kendaraan di game sengaja umum; tidak ada hubungan dengan merek mana pun.
