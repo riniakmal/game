@@ -65,6 +65,7 @@ export class Balon {
       this.acara.jawab(false, this.item, kena.item);
     }
   }
+  sasaran() { const b = this.item && this.balon.find((x) => x.keadaan === 'naik' && x.item.id === this.item.id); if (!b) return null; const [x, y, r] = this.diLayar(b); return y + r < innerHeight && y > 100 ? [x, y + r * 0.35] : null; }
   diLayar(b) {
     const kam = this.p.kam, L = this.v, r = b.g.scale.x;
     L.copy(b.g.position).project(kam); const x = (L.x + 1) / 2 * innerWidth, y = (1 - L.y) / 2 * innerHeight;
@@ -75,7 +76,7 @@ export class Balon {
   langkah(dt) {
     this.lompat = Math.max(0, this.lompat - dt);
     if (this.jalan && !this.usai) {
-      if (!this.item) { this.tunda -= dt; if (this.tunda <= 0) this.soalBaru(); }
+      if (!this.item) { this.tunda -= dt; if (this.tunda <= 0 && (!this.p.tahan || this.tunda < -3)) this.soalBaru(); }
       else { this.sepi += dt; if (this.sepi > 6) { this.sepi = 0; this.acara.ulang(this.item); } }
     }
     const t = this.tata(), waktu = this.p.t;

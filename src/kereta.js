@@ -119,6 +119,7 @@ export class Kereta {
       this.keliru++; kena.goyang = 0.6; this.sepi = -2; this.acara.jawab(false, this.item, suku(kena.suku));
     }
   }
+  sasaran() { const b = this.item && this.fase === 'pilih' && this.peti.find((x) => x.keadaan === 'tunggu' && x.suku === this.item.suku[this.isi]); if (!b) return null; const [x, y, r] = this.diLayar(b); return [x, y + r * 0.35]; }
   diLayar(b) {
     const kam = this.p.kam, L = this.v, r = b.g.scale.x, X = (q) => (q.x + 1) / 2 * innerWidth, Y = (q) => (1 - q.y) / 2 * innerHeight;
     L.copy(b.g.position); L.z += r; L.project(kam); const x = X(L), y = Y(L);
@@ -132,7 +133,7 @@ export class Kereta {
       else if (this.fase === 'datang') { const a = Math.min(1, this.waktu / 1.5); R.position.x = 26 * (1 - a) ** 3; if (a === 1) this.fase = 'pilih'; }
       else if (this.fase === 'pilih') { this.sepi += dt; if (this.sepi > 7) { this.sepi = 0; this.acara.ulang(this.item); } }
       else if (this.fase === 'penuh') { if (this.waktu > 0.75) { this.benar++; this.fase = 'baca'; this.waktu = 0; this.p.ledak(0, 4, 0.5); this.acara.jawab(true, this.item, this.item); } }
-      else if (this.fase === 'baca') { if (this.waktu > 1.7 + this.n * 0.75) { if (!this.antre.length) this.tamat(); else { this.fase = 'pergi'; this.waktu = 0; this.acara.berangkat(); } } }
+      else if (this.fase === 'baca') { const cukup = 1.7 + this.n * 0.75; if (this.waktu > cukup && (!this.p.tahan || this.waktu > cukup + 3)) { if (!this.antre.length) this.tamat(); else { this.fase = 'pergi'; this.waktu = 0; this.acara.berangkat(); } } }
       else if (this.fase === 'pergi') { R.position.x = -9 * this.waktu * this.waktu; if (R.position.x < -26) { this.fase = 'kosong'; R.position.x = 26; this.item = null; this.peti.forEach((b) => { b.g.visible = false; b.keadaan = 'kosong'; }); } }
     }
     const gerak = Math.abs(R.position.x - lama) < 10 ? R.position.x - lama : 0;

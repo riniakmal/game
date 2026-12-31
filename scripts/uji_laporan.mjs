@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core';
 const [url, out] = process.argv.slice(2), b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--mute-audio'] });
 const p = await b.newPage(), galat = [], cek = (n, ok) => console.log(ok ? 'OK   ' : 'GAGAL', n); p.on('pageerror', (e) => galat.push(e.message));
 const masuk = async () => { await p.click('.ortu'); const [x, y] = (await p.$eval('.gerbang label', (e) => e.textContent)).match(/\d+/g); await p.type('#jawab', String(x * y)); await p.click('.gerbang .utama'); };
-await p.setViewport({ width: 390, height: 844 }); await p.goto(url); await p.screenshot({ path: `${out}/lap-0.png` });
+await p.setViewport({ width: 390, height: 844 }); await p.goto(url); await p.evaluate(() => localStorage.setItem('balap-pintar-v1', '{"tahu":{"balon":true}}')); await p.reload(); await p.screenshot({ path: `${out}/lap-0.png` });
 await p.click('.ortu'); await p.type('#jawab', '1'); await p.click('.gerbang .utama'); cek('jawaban salah ditolak', !(await p.$('.laporan'))); await p.screenshot({ path: `${out}/lap-gerbang.png` }); await p.click('.batal');
 await masuk(); cek('keadaan kosong', (await p.$eval('.laporan', (e) => e.innerText)).includes('Belum ada catatan')); await p.click('.tutup-laporan');
 // Data nyata dari game: balon, soal 1 keliru lalu benar, soal 2 benar.

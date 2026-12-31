@@ -107,6 +107,12 @@ export class Balapan {
   jalan() { if (this.mode === 'siap') this.mode = 'main'; else if (this.mini) this.mini.jalan = true; }
   ketuk(x, y) { if (this.mini && !this.jeda) this.mini.ketuk(x, y); }
   pindah(l) { if (this.mini) return; this.lajur = Math.max(-1, Math.min(1, l)); }
+  /** Titik layar yang perlu disentuh untuk menjawab benar (untuk petunjuk tangan); null bila tidak perlu. */
+  sasaran() {
+    if (this.jeda) return null; if (this.mini) return this.mini.sasaran();
+    const g = this.gerbang; if (this.mode !== 'main' || !g || g.dijawab) return null;
+    const i = this.papan.findIndex((p) => p.item.id === g.item.id); return i - 1 === this.lajur ? null : [(i + 0.5) / 3 * innerWidth, innerHeight * 0.62];
+  }
   geser(d) { this.pindah(this.lajur + d); }
   get posisi() { return 1 + this.lawan.filter((l) => l.rel > 0).length; }
 
@@ -114,6 +120,8 @@ export class Balapan {
     const item = this.antre.shift();
     if (!item) { this.finis = this.jarak + 75; this.garis.visible = true; this.tundaSoal = Infinity; return; }
     const opsi = pilihan(item, this.level, this.ke >= this.total / 2);
+    // Soal belajar pertama: jawaban tidak di lajur mobil, supaya anak mencoba berpindah lajur.
+    const l = this.lajur + 1; if (this.pemula && opsi[l] === item) { const m = l === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1; [opsi[l], opsi[m]] = [opsi[m], opsi[l]]; }
     this.papan.forEach((p, i) => {
       p.g.visible = true; p.item = opsi[i]; p.g.scale.setScalar(1); p.g.position.y = 0; p.isi.rotation.set(0, 0, 0); p.isi.position.z = 0;
       p.muka.material.map = teksturLabel(opsi[i]); p.muka.material.needsUpdate = true;
@@ -146,7 +154,7 @@ export class Balapan {
     if (this.mini) { this.mini.langkah(dt); if (this.mini.usai && this.umur <= 0.4) this.ledak((Math.random() - 0.5) * 6, 6, 0); }
     if (main) {
       this.turbo = Math.max(0, this.turbo - dt); this.pelan = Math.max(0, this.pelan - dt);
-      const dasar = this.ke <= 1 ? 14 : 18;
+      const dasar = this.pemula ? 10 : this.ke <= 1 ? 14 : 18;
       this.laju = lerp(this.laju, this.turbo ? 36 : this.pelan ? 8 : dasar, this.turbo ? 4 : 3, dt);
       this.jarak += this.laju * dt;
       for (const l of this.lawan) { l.rel += (19.6 + Math.sin(this.t * 0.7 + l.fase) * 3 - this.laju) * dt; l.rel = Math.max(-13, Math.min(24, l.rel)); }
@@ -158,7 +166,7 @@ export class Balapan {
         if (!g.dijawab && !g.diulang && g.umur > 3.6) { g.diulang = true; this.acara.ulang?.(g.item); }
         if (this.jarak > g.di + 14) { this.papan.forEach((p) => (p.g.visible = false)); }
       }
-      if (!g || g.dijawab) { this.tundaSoal -= dt; if (this.tundaSoal <= 0) this.soalBaru(); }
+      if (!g || g.dijawab) { this.tundaSoal -= dt; if (this.tundaSoal <= 0 && (!this.tahan || this.tundaSoal < -3)) this.soalBaru(); }
       if (this.finis && this.jarak >= this.finis) {
         this.finis = 0; this.mode = 'menang'; this.gerbang = null; this.turbo = 0;
         const posisi = this.posisi; this.ledak(0); this.acara.selesai({ salah: this.salah, posisi });

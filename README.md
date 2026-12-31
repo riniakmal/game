@@ -12,9 +12,11 @@ Kendali: sentuh kiri/tengah/kanan layar, atau tombol panah; di game balon, sentu
 
 - `src/materi.js`: isi pelajaran dan level (tambah topik di sini)
 - `src/balapan.js`: panggung 3D dan mesin balap; `src/balon.js`: tangkap balon; `src/kereta.js`: kereta kata; `src/dunia.js`: pemandangan; `src/model.js`: karakter dan mobil
+- `src/musik.js`: musik latar gubahan sendiri (WebAudio)
 - `src/laporan.js`: catatan belajar dan laporan orang tua (tersimpan di browser saja)
 - `src/suara.js`: pemutar audio (semua suara dari berkas di `public/audio`); `src/main.js`: layar menu dan alur
 - `scripts/buat_suara_indonesia.py`, `scripts/siapkan_audio.py`: pembuat berkas suara
+- `scripts/uji_petunjuk.mjs`: uji petunjuk tangan, pujian, dan musik
 - `scripts/uji_suara.mjs`: uji suara di Firefox/Chrome
 - `scripts/uji.mjs`: bot penguji, `node scripts/uji.mjs http://localhost:5173/ <folder_gambar>`
 

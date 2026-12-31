@@ -1,6 +1,10 @@
+import { hentikanMusik, mainkanMusik } from './musik.js';
+
 const VERSI = 3; // naikkan setiap berkas suara diganti, supaya browser tidak memutar simpanan lama
 let ctx, suaraId = null;
 const klip = new Map();
+let busMusik = null, musikNyala = true;
+const VOL_MUSIK = 0.8, VOL_REDUP = 0.16; // musik mengecil saat ada suara pelajaran
 let giliran = 0; // naik setiap ada ucapan baru, supaya ucapan lama berhenti
 let sumber = null;
 
@@ -12,6 +16,17 @@ window.speechSynthesis?.addEventListener?.('voiceschanged', cariSuara);
 export function bangunkan() {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
+  if (!busMusik) { busMusik = ctx.createGain(); busMusik.gain.value = VOL_MUSIK; busMusik.connect(ctx.destination); }
+  if (musikNyala) mainkanMusik(ctx, busMusik);
+}
+export function aturMusik(nyala) {
+  musikNyala = nyala; if (!ctx) return; // mulai setelah layar disentuh
+  if (nyala) mainkanMusik(ctx, busMusik); else hentikanMusik();
+  busMusik?.gain.cancelScheduledValues(0); busMusik?.gain.setTargetAtTime(nyala ? VOL_MUSIK : 0, ctx.currentTime, 0.08);
+}
+function redupkan(detik) {
+  if (!busMusik || !musikNyala) return; const g = busMusik.gain, t = ctx.currentTime;
+  g.cancelScheduledValues(t); g.setTargetAtTime(VOL_REDUP, t, 0.04); g.setTargetAtTime(VOL_MUSIK, t + detik + 0.25, 0.35);
 }
 const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -30,7 +45,7 @@ async function putar(url, g) {
   if (g !== giliran) return;
   await new Promise((r) => {
     sumber = ctx.createBufferSource(); sumber.buffer = buf; sumber.connect(ctx.destination);
-    sumber.onended = r; sumber.start(); setTimeout(r, buf.duration * 1000 + 300);
+    redupkan(buf.duration); sumber.onended = r; sumber.start(); setTimeout(r, buf.duration * 1000 + 300);
   });
 }
 function bicara(teks) {
