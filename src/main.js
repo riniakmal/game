@@ -1,6 +1,6 @@
 import '@fontsource/baloo-2/latin-600.css';
 import '@fontsource/baloo-2/latin-800.css';
-import '@fontsource/noto-naskh-arabic/arabic-700.css';
+import '@fontsource/scheherazade-new/arabic-700.css';
 import './style.css';
 import { Balapan } from './balapan.js';
 import { TOPIK, buatSoal, suku } from './materi.js';
@@ -72,7 +72,7 @@ function beranda() {
 function tentang() {
   const d = document.createElement('div'); d.className = 'tirai';
   d.innerHTML = `<div class="panel tentang"><h2>Tentang</h2>
-    <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting. Huruf mati dan tanwin: dataset "makharij-huruf" oleh mark-muhammad, lisensi MIT.</p>
+    <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting. Huruf mati dan tanwin: dataset "makharij-huruf" oleh mark-muhammad, lisensi MIT. Ayat: bacaan Atcovi di Wikimedia Commons, bebas dipakai (CC0); teks ayat dari Al-Qur’an Kemenag.</p>
     <p><b>Belajar Iqro:</b> urutan belajarnya mengikuti metode Iqro’ karya KH. As’ad Humam (AMM Yogyakarta). Halaman latihannya disusun sendiri; ini bukan buku resmi terbitan AMM.</p>
     <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3 dan Chatterbox, bukan suara orang.</p>
     ${terpasang() ? '' : `<p><b>Pasang di HP:</b> ${apel ? 'di Safari, sentuh tombol Bagikan, lalu “Tambahkan ke Layar Utama”.' : 'buka menu browser, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.'} Setelah itu game bisa dimainkan tanpa internet.</p>`}
@@ -97,13 +97,13 @@ addEventListener('resize', muatkan);
 function bukaBuku(n, no) {
   const J = JILID[n], H = J.hal[no], akhir = no === J.hal.length - 1; diam(); (data.buku ??= {})[n] = no; simpan();
   const unit = [], baris = (isi, kelas = '') => {
-    const awalan = unit.length, kata = isi.map((k) => `<span class="kata ${k.length > 1 || H.baru ? 'lepas' : ''}">${k.flatMap(urai).map((u) => { unit.push({ ...u, n: unit.length }); return `<button class="huruf ${u.tampil.startsWith('\u200D') ? '' : 'awal'} ${u.tampil.endsWith('\u200D') ? '' : 'akhir'}" data-u="${unit.length - 1}">${u.tampil}</button>`; }).join('')}</span>`);
-    return `<div class="larik ${kelas}"><button class="dengarkan" data-dari="${awalan}" data-sampai="${unit.length}" aria-label="Dengarkan baris ini"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l12-10v32L16 30H8z" fill="currentColor"/><path d="M34 16q6 8 0 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><div class="arab" lang="ar" dir="rtl">${kata.join('')}</div></div>`;
+    const awalan = unit.length, kata = isi.map((k) => `<span class="kata ${k.length > 1 || H.baru ? 'lepas' : ''}">${k.flatMap(urai).map((u) => { unit.push({ ...u, n: unit.length }); return `<button class="huruf ${u.ayat ? 'ayat' : ''} ${u.tampil.startsWith('\u200D') ? '' : 'awal'} ${u.tampil.endsWith('\u200D') ? '' : 'akhir'}" data-u="${unit.length - 1}">${u.tampil}</button>`; }).join('')}</span>`);
+    return `<div class="larik ${kelas} ${H.surah ? 'surah' : ''}"><button class="dengarkan" data-dari="${awalan}" data-sampai="${unit.length}" aria-label="Dengarkan baris ini"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l12-10v32L16 30H8z" fill="currentColor"/><path d="M34 16q6 8 0 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><div class="arab" lang="ar" dir="rtl">${kata.join('')}</div></div>`;
   };
   tampil('buku', `<div class="lembar"><header><button class="bulat kembali" aria-label="Kembali">‹</button><div><h2>${J.nama}</h2><p>${H.judul}</p></div><b class="nomor" aria-label="Halaman ${no + 1} dari ${J.hal.length}">${no + 1}<small>/${J.hal.length}</small></b></header>
     <main>${H.baru ? baris(H.baru, 'baru') : ''}${H.baris.map((x) => baris(x)).join('')}</main>
     <footer><button class="utama maju-hal">${akhir ? 'Selesai' : '‹ Berikutnya'}</button><button class="kedua mundur-hal" ${no ? '' : 'disabled'}>Sebelumnya ›</button></footer></div>`);
-  siapkan(unit); muatkan(); document.fonts.load('700 40px "Noto Naskh Arabic"', 'بَ').then(muatkan).catch(() => {});
+  siapkan(unit); muatkan(); document.fonts.load('700 40px "Scheherazade New"', 'بَ').then(muatkan).catch(() => {});
   const nyala = (x) => { ui.querySelector('.huruf.aktif')?.classList.remove('aktif'); if (x) ui.querySelector(`[data-u="${x.n}"]`)?.classList.add('aktif'); };
   const bunyikan = async (daftar) => { const s = ++sesi; await rangkai(daftar, 60, nyala); if (s === sesi && layar === 'buku') nyala(); };
   // Tanpa bunyi klik: di buku yang terdengar hanya bacaannya.
@@ -177,7 +177,7 @@ async function bermain(t, i, jenis) {
   const balon = jenis === 'balon', kereta = jenis === 'kereta', mini = balon || kereta;
   const T = TOPIK[t], l = T.level[i], s = ++sesi, lemah = (data.lemah[t] ??= {});
   const soal = buatSoal(l, lemah);
-  await Promise.all([document.fonts.load('700 100px "Noto Naskh Arabic"', 'بَ'), document.fonts.load('800 100px "Baloo 2"', 'A1')]).catch(() => {});
+  await Promise.all([document.fonts.load('700 100px "Scheherazade New"', 'بَ'), document.fonts.load('800 100px "Baloo 2"', 'A1')]).catch(() => {});
   if (s !== sesi) return;
   siapkan([...soal, ...PUJIAN]);
   tampil('main', `

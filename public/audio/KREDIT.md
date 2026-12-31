@@ -15,6 +15,12 @@ Huruf mati dan tanwin (`hijaiyah/sukun`, `tanwin-u`, `tanwin-i`):
 - Lisensi yang dicantumkan pengunggah: MIT. Nama pembaca tidak disebutkan di sana.
 - Perubahan: satu bacaan panjang per huruf dipotong menjadi klip pendek, volume disamakan, diubah ke MP3 24 kHz. Titik potong dan hasilnya diperiksa dengan model rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final (CC BY-NC 4.0; hanya alat bantu, tidak ikut di dalam game).
 
+# Kredit ayat (jilid 5 dan 6)
+
+Folder `ayat` dipotong dari bacaan surah 91, 97, 99, 101, 105, dan 106 oleh Atcovi di Wikimedia Commons, karya sendiri, lisensi CC0: https://commons.wikimedia.org/wiki/User:Atcovi
+
+Perubahan: dipotong per ayat atau per frasa, volume disamakan, diubah ke MP3 24 kHz. Teks ayat (`src/ayat.json`) dari Al-Qur'an Kementerian Agama RI melalui https://equran.id, hanya dipotong, tidak diubah; pada potongan frasa, tanda waqaf dan tasydid idgham di huruf pertama dilepas dan akhir ayat diberi tanda ۝.
+
 # Kredit suara Indonesia
 
 Folder `huruf`, `angka`, `tambah`, `suku`, `kata`, dan `kalimat` dibuat oleh komputer (bukan suara orang) dengan Supertonic 3 dari Supertone Inc., suara "F1", https://huggingface.co/Supertone/supertonic-3, lisensi OpenRAIL-M. Lisensi mewajibkan pemberitahuan bahwa suara ini buatan mesin; di game ada di tombol "i" (Tentang). Dibuat dengan `scripts/buat_suara_indonesia.py`.

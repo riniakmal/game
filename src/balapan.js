@@ -16,7 +16,7 @@ function teksturLabel(item, bulat = false) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const x = c.getContext('2d');
   x.fillStyle = '#fffdf5'; if (bulat) { x.arc(128, 128, 126, 0, 7); x.fill(); } else x.fillRect(0, 0, 256, 256);
-  const pas = (px) => { x.font = item.arab ? `700 ${px}px "Noto Naskh Arabic"` : `800 ${px}px "Baloo 2"`; return x.measureText(item.label); };
+  const pas = (px) => { x.font = item.arab ? `700 ${px}px "Scheherazade New"` : `800 ${px}px "Baloo 2"`; return x.measureText(item.label); };
   x.fillStyle = '#17233f'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   let m = pas(200);
   const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;

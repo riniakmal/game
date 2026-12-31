@@ -18,11 +18,11 @@ await Promise.all([[390, 844], [360, 640], [780, 360], [1280, 720]].map(async ([
     }
     await p.waitForSelector('.rak');
   }
-  cek(`${n} ${jilid} jilid, ${hal} halaman terbuka`, jilid === 4 && hal > 60); cek(`${n} tidak ada yang terpotong ${lebar}`, !lebar.length); cek(`${n} huruf cukup lebar ${sempit}`, !sempit.length);
+  cek(`${n} ${jilid} jilid, ${hal} halaman terbuka`, jilid === 6 && hal > 90); cek(`${n} tidak ada yang terpotong ${lebar}`, !lebar.length); cek(`${n} huruf cukup lebar ${sempit}`, !sempit.length);
   await tidur(1500); await p.click('[data-j="1"]'); await tidur(700); const o = await p.evaluate(() => { window.__p = []; return window.__o; });
   await p.click('.larik .huruf'); await tidur(250); cek(`${n} sentuh huruf: menyala dan bersuara`, await p.evaluate(() => window.__p.length === 1 && document.querySelector('.huruf.aktif')?.dataset.u === '0')); await tidur(900); cek(`${n} padam setelah selesai`, !(await p.$('.huruf.aktif')));
   await p.evaluate(() => (window.__p = [])); await p.click('.dengarkan'); await tidur(600); await p.waitForFunction(() => !document.querySelector('.huruf.aktif'), { timeout: 15000 }); const urut = await p.evaluate(() => window.__p.map((x) => +x[1])); cek(`${n} satu baris berurutan ${urut}`, urut.length === 7 && urut.every((x, i) => x === i));
   cek(`${n} tanpa musik di buku`, (await p.evaluate(() => window.__o)) === o);
-  await p.click('.maju-hal'); await p.click('.kembali'); cek(`${n} ingat halaman terakhir`, (await p.$eval('[data-j="1"] .sampai', (e) => e.textContent)) === 'Halaman 2 dari 15');
+  await p.click('.maju-hal'); await p.click('.kembali'); cek(`${n} ingat halaman terakhir`, (await p.$eval('[data-j="1"] .sampai', (e) => e.textContent)) === 'Halaman 2 dari 16');
   await p.click('[data-j="1"]'); await p.goBack().catch(() => {}); await tidur(200); cek(`${n} tombol kembali HP ke rak`, !!(await p.$('.rak'))); await p.goBack().catch(() => {}); await tidur(200); cek(`${n} lalu ke beranda`, !!(await p.$('.topik'))); await tidur(1500); cek(`${n} musik kembali di beranda`, (await p.evaluate(() => window.__o)) > o); console.log(n, 'galat', galat);
 }).map((x) => x.catch((e) => console.log('GAGAL', e.message)))); await b.close();
