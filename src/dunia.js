@@ -16,20 +16,11 @@ function instans(p, geo, warna, titik) {
 }
 const balok = (p, c, x, y, z, w, h, d) => mesh(new THREE.BoxGeometry(w, h, d), c, x, y, z, p);
 
-function masjid() {
+function pomBensin() {
   const g = new THREE.Group();
-  balok(g, '#fffaf0', 0, 2.4, 0, 9, 4.8, 8); balok(g, '#17a697', 0, 4.95, 0, 9.6, 0.4, 8.6);
-  mesh(new THREE.SphereGeometry(2.7, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), '#ffc93c', 0, 5.1, 0, g);
-  mesh(new THREE.ConeGeometry(0.22, 1.5, 8), '#ffc93c', 0, 8.3, 0, g);
-  for (const s of [-1, 1]) {
-    mesh(new THREE.CylinderGeometry(0.75, 0.9, 10, 12), '#fffaf0', s * 5.8, 5, 3, g);
-    mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.35, 12), '#17a697', s * 5.8, 8.2, 3, g);
-    mesh(new THREE.ConeGeometry(1.05, 2.2, 12), '#17a697', s * 5.8, 11.1, 3, g);
-  }
-  for (const x of [-2.8, 0, 2.8]) {
-    balok(g, '#0f6f68', x, 1.5, 4.02, 1.5, 3, 0.1);
-    mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 18).rotateX(Math.PI / 2), '#0f6f68', x, 3, 4.02, g);
-  }
+  balok(g, '#aab2c4', 0, 0.06, 1, 15, 0.12, 12); balok(g, '#fffaf0', 0, 2, -3.4, 8, 4, 3.6); balok(g, '#ff5d4a', 0, 4.15, -3.4, 8.5, 0.4, 4.1); balok(g, '#8fdcf5', -1.9, 1.9, -1.55, 2.6, 1.5, 0.1); balok(g, '#7a4a2b', 1.9, 1.3, -1.55, 1.4, 2.5, 0.1);
+  balok(g, '#ff5d4a', 0, 5.3, 3, 13, 0.9, 6.4); balok(g, '#ffffff', 0, 5.2, 3, 13.1, 0.3, 6.5);
+  for (const s of [-1, 1]) { balok(g, '#fffaf0', s * 5.6, 2.5, 3, 0.45, 5, 0.45); balok(g, '#ffffff', s * 2.6, 0.2, 3, 2, 0.3, 1.6); balok(g, '#ff5d4a', s * 2.6, 1.3, 3, 1.3, 2, 0.9); balok(g, '#25304f', s * 2.6, 1.7, 3.47, 0.9, 0.6, 0.06); balok(g, '#ffc93c', s * 2.6, 2.45, 3, 1.4, 0.3, 1); }
   return g;
 }
 function rumah(dinding, atap) {
@@ -52,7 +43,7 @@ function potongan(i) {
   instans(g, new THREE.BoxGeometry(0.22, 0.03, 3.6), '#ffffff', garis);
   const tepi = new THREE.BoxGeometry(0.7, 0.3, 3); instans(g, tepi, '#ff5d4a', merah); instans(g, tepi, '#ffffff', putih);
 
-  const besar = [masjid(), rumah('#ffe1b8', '#ff7a4f'), rumah('#cdeefd', '#5a7be0')][i];
+  const besar = [pomBensin(), rumah('#ffe1b8', '#ff7a4f'), rumah('#cdeefd', '#5a7be0')][i];
   besar.position.set(i % 2 ? 21 : -23, 0, -8); besar.rotation.y = i % 2 ? -0.7 : 0.7; g.add(besar);
 
   const batang = [], daun1 = [], daun2 = [], cemara = [], semak = [], bunga = [];

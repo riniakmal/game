@@ -12,6 +12,7 @@ D = {
  'mobil-keluarga': ('Mobil kăluarga.', 'ro', 'mobil keluarga', 'pepet'), 'mobil-sport': ('Mobil sport.', 'id', 'mobil sport', None), 'angkot': ('Angkot.', 'id', 'angkot', None), 'mobil-petualang': ('Mobil pătualang.', 'ro', 'mobil petualang', 'pepet'),
  'mobil-kota': ('Mobil kota.', 'id', 'mobil kota', None), 'mobil-jip': ('Mobil jip.', 'id', 'mobil jip', None), 'mobil-pikap': ('Mobil pikap.', 'id', 'mobil pikap', None), 'truk': ('Truk.', 'id', 'truk', None), 'mobil-sedan': ('Mobil sédan.', 'id', 'mobil sedan', 'é'), 'bus': ('Bus tèlolèt.', 'id', 'bus telolet', 'é'),
  'pintu': ('Pintu.', 'id', 'pintu', None), 'kap-mesin': ('Kap mésin.', 'id', 'kap mesin', 'é'), 'bagasi': ('Bagasi.', 'id', 'bagasi', None), 'roda': ('Roda.', 'id', 'roda', None), 'setir': ('Sătir.', 'ro', 'setir', 'pepet'), 'lampu': ('Lampu.', 'id', 'lampu', None), 'kursi': ('Kursi.', 'id', 'kursi', None), 'kaca': ('Kaca.', 'id', 'kaca', None),
+ 'isi-bensin': ('Ayo, isi bénsin!', 'id', 'ayo isi bensin', 'é'), 'bensin-penuh': ('Alhamdulillah, bénsinnya sudah diisi!', 'id', 'alhamdulillah bensinnya sudah diisi', 'é'),
  'dasbor': ('Dasbor.', 'id', 'dasbor', None), 'mesin': ('Mésin.', 'id', 'mesin', 'é'), 'klakson': ('Klakson.', 'id', 'klakson', None), 'pelat-nomor': ('Pălat nomor.', 'ro', 'pelat nomor', 'pepet'), 'badan-mobil': ('Badan mobil.', 'id', 'badan mobil', None),
 }
 tts = TTS(model_dir=sys.argv[2] if len(sys.argv) > 2 else None); gaya = tts.get_voice_style(voice_name='F1'); SR = tts.sample_rate

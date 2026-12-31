@@ -32,7 +32,7 @@ export class Bebas {
     this.lebar = Math.abs(b.bagian.roda_bka.position.x) + 0.14; this.poros = b.sumbu[1] - b.sumbu[0]; const a = b.kotak.min.z + this.lebar * 0.92, z = b.kotak.max.z - this.lebar * 0.92, n = Math.max(3, Math.ceil((z - a) / (this.lebar * 1.3)) + 1); this.lingkar = Array.from({ length: n }, (_, i) => a + (z - a) * i / (n - 1));
     b.roda.forEach((r) => (r.rotation.order = 'YXZ')); this.mesin = new Mesin(/truk|bus/.test(k.id) ? 1.5 : k.id === 'super' ? 0.82 : 1); this.mesin.hidup(); this.keAwal();
   }
-  keAwal() { Object.assign(this, { x: -3, z: 25, y: 0, yaw: 0, vf: 0, vs: 0, vy: 0, wy: 0, setir: 0, angguk: 0, guling: 0, vAngguk: 0, vGuling: 0, putar: 0, kamYaw: 0, lihatX: 0, lihatY: 0, diamT: 0, diGround: true, seret: 0, jeda: 0 }); this.kam.position.set(-3, 4, 34); this.lampu = false; this.sentuhKam = 0; }
+  keAwal() { Object.assign(this, { x: -3, z: 25, y: 0, yaw: 0, vf: 0, vs: 0, vy: 0, wy: 0, setir: 0, angguk: 0, guling: 0, vAngguk: 0, vGuling: 0, putar: 0, kamYaw: 0, lihatX: 0, lihatY: 0, diamT: 0, diGround: true, seret: 0, jeda: 0, bensin: 0.5 }); this.kam.position.set(-3, 4, 34); this.lampu = false; this.sentuhKam = 0; }
 
   tekan(e) { this.jari.set(e.pointerId, [e.clientX, e.clientY]); } lepas(e) { this.jari.delete(e.pointerId); }
   gerak(e) { const j = this.jari.get(e.pointerId); if (!j) return; const s = 4.5 / Math.min(innerWidth, 900); this.lihatX = jepit(this.lihatX + (e.clientX - j[0]) * s * (this.modeKam === 1 ? 1 : -1), -3.1, 3.1); this.lihatY = jepit(this.lihatY + (e.clientY - j[1]) * s * 0.5 * (this.modeKam === 1 ? 1 : 1), -0.7, 0.9); j[0] = e.clientX; j[1] = e.clientY; this.sentuhKam = 2.2; }
@@ -61,10 +61,11 @@ export class Bebas {
   }
   get maju() { return [-Math.sin(this.yaw), -Math.cos(this.yaw)]; } get samping() { return [Math.cos(this.yaw), -Math.sin(this.yaw)]; }
 
-  langkah(dt) { this.t = (this.t ?? 0) + dt; if (!this.mobil) return; const n = Math.max(1, Math.ceil(dt / 0.012)); for (let i = 0; i < n; i++) this.fisika(dt / n); this.jalanLain(dt); this.benda(dt); this.gambar(dt); }
+  langkah(dt) { this.t = (this.t ?? 0) + dt; if (!this.mobil) return; const n = Math.max(1, Math.ceil(dt / 0.012)); for (let i = 0; i < n; i++) this.fisika(dt / n); this.jalanLain(dt); this.benda(dt); this.isiBensin(dt); this.gambar(dt); }
   fisika(dt) {
     const k = this.kendali, d = this.data, arah = (k.kanan - k.kiri), D = this.dunia; const laju = Math.abs(this.vf);
-    this.setir = lerp(this.setir, arah * Math.min(0.62, Math.atan(this.poros * 11.5 / Math.max(1, laju * laju))), arah ? 5 : 8, dt); const aspal = this.diAspal; const batas = d.laju * (aspal ? 1 : 0.55);
+    this.setir = lerp(this.setir, arah * Math.min(0.62, Math.atan(this.poros * 11.5 / Math.max(1, laju * laju))), arah ? 5 : 8, dt); const aspal = this.diAspal; const batas = Math.min(d.laju * (aspal ? 1 : 0.55), this.bensin > 0 ? 99 : 5); // tangki kosong: jalan pelan, supaya tetap bisa sampai ke pom
+    this.bensin = Math.max(0, this.bensin - laju * dt / 1500);
     if (this.diGround) {
       if (k.gas && !this.jeda) this.vf += (this.vf < 0 ? 16 : d.tarik * Math.max(0, 1 - this.vf / batas)) * dt; if (k.rem && !this.jeda) this.vf = this.vf > 0.4 ? Math.max(0, this.vf - 17 * dt) : Math.max(-6.5, this.vf - 5 * dt); if (!k.gas && !k.rem) this.vf -= Math.sign(this.vf) * Math.min(laju, (1.6 + laju * 0.16) * dt); if (this.vf > batas) this.vf = lerp(this.vf, batas, 1.6, dt);
       const f = this.maju, r = this.samping; let wx = f[0] * this.vf + r[0] * this.vs, wz = f[1] * this.vf + r[1] * this.vs; const yr = this.vf * Math.tan(this.setir) / this.poros; this.yaw += (-yr + this.wy) * dt; const f2 = this.maju, r2 = this.samping; this.vf = wx * f2[0] + wz * f2[1]; this.vs = wx * r2[0] + wz * r2[1]; const cengkeram = aspal ? (k.rem && laju > 7 ? 3.2 : 8.5) : 4; const vs0 = this.vs; this.vs *= Math.exp(-cengkeram * dt); this.vf += Math.sign(this.vf) * Math.abs(vs0 - this.vs) * 0.25; this.seret = Math.abs(this.vs);
@@ -101,6 +102,17 @@ export class Bebas {
       const p = n.o.position, a = n.o.rotation.y, dx = this.x - p.x, dz = this.z - p.z, dpn = -dx * Math.sin(a) - dz * Math.cos(a), smp = Math.abs(dx * Math.cos(a) - dz * Math.sin(a)); n.henti = Math.max(0, n.henti - dt); const halang = dpn > 0 && dpn < 10 && smp < 2.4; if (halang && (n.tKlakson ?? 0) < this.t - 6 && n.v < 0.5) { n.tKlakson = this.t; if (dpn < 9) bunyikan.klakson(); } n.v = lerp(n.v, n.henti || halang ? 0 : 7, halang ? 5 : 1.4, dt); n.s = (n.s + n.v * dt) % kel; n.geser.multiplyScalar(Math.exp(-(n.henti ? 0.15 : 1.2) * dt)); n.putar *= Math.exp(-(n.henti ? 0.1 : 1.4) * dt);
       const sg = Math.floor(n.s / (lurus + belok)), q = n.s - sg * (lurus + belok); let lx = h, lz, yw = 0; if (q < lurus) lz = h - R - q; else { const t = (q - lurus) / R; lx = h - R + R * Math.cos(t); lz = -(h - R) - R * Math.sin(t); yw = t; } const t = sg * Math.PI / 2, C = Math.cos(t), S = Math.sin(t); p.set(n.cx + lx * C + lz * S + n.geser.x, 0, n.cz - lx * S + lz * C + n.geser.z); n.o.rotation.y = t + yw + n.putar; n.o.visible = Math.hypot(p.x - this.x, p.z - this.z) < 130;
     }
+  }
+  /** Berhenti di pom bensin untuk mengisi tangki. */
+  isiBensin(dt) {
+    const [px, pz] = this.dunia.tempat.bensin, dx = px - this.x, dz = pz - this.z, isi = Math.hypot(dx, dz) < 7.5 && Math.abs(this.vf) < 0.6 && !this.kendali.gas && this.bensin < 1 && (this.mengisi || this.bensin < 0.97);
+    if (isi !== !!this.mengisi) {
+      this.mengisi = isi; if (this.selang) { this.selang.removeFromParent(); this.selang.geometry.dispose(); this.selang.material.dispose(); this.selang = null; }
+      if (isi) { const f = this.maju, r = this.samping, b = this.mobil.userData.kotak, z = b.max.z * 0.6, titik = [-1, 1].map((s) => V(this.x + r[0] * this.lebar * s - f[0] * z, this.y + 0.85, this.z + r[1] * this.lebar * s - f[1] * z)), pompa = [-1, 1].flatMap((a) => [-1, 1].map((c) => V(px + a * 3.6, 1.3, pz + c * 3))); let baik = [99]; for (const a of titik) for (const c of pompa) { const l = a.distanceTo(c); if (l < baik[0]) baik = [l, a, c]; } const [, a, c] = baik, t = a.clone().lerp(c, 0.5); t.y = 0.35; this.selang = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([c, t, a]), 24, 0.05, 8), new THREE.MeshStandardMaterial({ color: '#1b1d20', roughness: 0.6 })); this.scene.add(this.selang); this.acara.mulaiIsi(); }
+    }
+    if (isi) { this.bensin = Math.min(1, this.bensin + dt * 0.24); if (Math.floor(this.t / 0.5) !== this.glek) { this.glek = Math.floor(this.t / 0.5); bunyikan.isi(); } if (this.bensin === 1) this.acara.penuh(); }
+    if (this.bensin < 0.25 && !this.ingat) { this.ingat = true; this.acara.menipis(); } if (this.bensin > 0.4) this.ingat = false;
+    this.acara.tangki(this.bensin, this.kamYaw - Math.atan2(-dx, -dz));
   }
   gambar(dt) {
     const g = this.mobil, u = g.userData, k = this.kendali, f = this.maju, r = this.samping, laju = Math.abs(this.vf);

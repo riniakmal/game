@@ -22,6 +22,7 @@ export const bunyikan = {
   putar() { for (let i = 0; i < 9; i++) desis(3000, 0.025, 0.12, i * i * 0.012 + i * 0.03, 1, 'highpass'); },
   tabrak(k) { desis(500 + 500 * k, 0.28 + 0.3 * k, 0.25 + 0.6 * k); desis(3500, 0.16, 0.2 * k, 0.02); },
   krucil() { desis(1300, 0.12, 0.2); },
+  isi() { for (let i = 0; i < 4; i++) desis(420 + (i % 2) * 160, 0.14, 0.22, i * 0.12, 3, 'bandpass'); },
   gosok() { for (let i = 0; i < 5; i++) desis(3200, 0.13, 0.12, i * 0.16, 2, 'bandpass'); },
 };
 /** Mesin yang nadanya mengikuti putaran. */

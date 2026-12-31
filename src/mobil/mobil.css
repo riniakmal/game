@@ -15,8 +15,11 @@
 .stir, .pedal { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; gap: 14px; align-items: flex-end; } .stir { left: max(16px, env(safe-area-inset-left)); } .pedal { right: max(16px, env(safe-area-inset-right)); }
 #ui .stir button, #ui .pedal button { touch-action: none; width: clamp(76px, 19vmin, 104px); height: clamp(76px, 19vmin, 104px); padding: 0; border-radius: 28px; background: #ffffffd9; display: grid; place-items: center; align-content: center; font-size: 15px; line-height: 1; } .stir svg, .pedal svg { width: 44%; } #ui .pedal [data-t="gas"] { background: #22a565e6; color: #fff; height: clamp(98px, 25vmin, 136px); } #ui .pedal [data-t="rem"] { background: #e8432fe0; color: #fff; } #ui .tekan { transform: translateY(4px) scale(.96); filter: brightness(1.15); box-shadow: none; }
 .pesan-kota { top: max(24%, 122px); opacity: 0; transition: opacity .25s; } .pesan-kota.ada { opacity: 1; }
+.tangki { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 80px); display: flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border-radius: 18px; background: #17233fcc; color: #fff; } .tangki svg { width: 27px; height: 27px; display: block; } .tangki span { width: 64px; height: 14px; border-radius: 7px; background: #ffffff3d; overflow: hidden; } .tangki i { display: block; height: 100%; background: #3ecf7c; } .tangki b { display: none; }
+.tangki.kurang { background: #b3261e; } .tangki.kurang i { background: #ffd23f; } .tangki.kurang b { display: block; } .tangki.kurang b svg { width: 34px; height: 34px; color: #ffd23f; }
 @media (max-width: 380px) { .stir, .pedal { gap: 10px; } #ui .stir button, #ui .pedal button { width: 70px; } }
 @media (orientation: portrait) {
+  .pesan-kota { max-width: 56vw; top: max(33%, 225px); }
   .judul-mobil { left: calc(max(16px, env(safe-area-inset-left)) + 66px); right: 12px; translate: 0; justify-content: space-between; } .judul-mobil h2 { min-width: 0; }
   .papan { left: 12px; right: 12px; width: auto; top: auto; translate: 0; bottom: max(12px, env(safe-area-inset-bottom)); max-width: 560px; margin: auto; } .alat2 { grid-template-columns: repeat(6, 1fr); gap: 6px; } #ui .alat2 .alat { font-size: 12px; min-height: 62px; } .alat2 svg { width: 28px; height: 28px; }
 }
