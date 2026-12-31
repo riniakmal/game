@@ -1,0 +1,229 @@
+import '@fontsource/baloo-2/latin-600.css';
+import '@fontsource/baloo-2/latin-800.css';
+import '@fontsource/noto-naskh-arabic/arabic-700.css';
+import './style.css';
+import { Balapan } from './balapan.js';
+import { TOPIK, buatSoal, suku } from './materi.js';
+import { catat, catatWaktu, htmlLaporan, teksLaporan } from './laporan.js';
+import { bangunkan, diam, efek, kalimat, rangkai, siapkan, ucapkan } from './suara.js';
+
+const WARNA = [['#ff4b3e', 0], ['#2f7df6', 0], ['#ffc21f', 0], ['#ff6fae', 30], ['#22c08b', 60], ['#7c4dff', 100]];
+const KUNCI = 'balap-pintar-v1';
+const SEMUA_TERBUKA = true; // masa uji coba: semua level bisa langsung dimainkan. false = level terbuka setelah level sebelumnya selesai
+const awal = { karakter: 'hasan', warna: '#ff4b3e', punya: [], koin: 0, bintang: {}, lemah: {} };
+let data = structuredClone(awal);
+try { data = { ...data, ...JSON.parse(localStorage.getItem(KUNCI) || '{}') }; } catch { /* penyimpanan diblokir: progres hanya selama sesi */ }
+const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(data)); } catch { /* abaikan */ } };
+
+const ui = document.getElementById('ui');
+const game = new Balapan(document.getElementById('kanvas'));
+let layar = '', sesi = 0, ulangiSoal = null;
+
+function tampil(nama, html) { layar = nama; ui.className = nama; ui.innerHTML = html; }
+const $ = (s) => ui.querySelector(s);
+const klik = (s, f) => ui.querySelectorAll(s).forEach((e) => e.addEventListener('click', () => { bangunkan(); efek.klik(); f(e); }));
+const label = (i) => `<span ${i.arab ? 'class="arab" lang="ar" dir="rtl"' : ''}>${i.label}</span>`;
+const bintang = (n) => [1, 2, 3].map((i) => `<i class="${i <= n ? 'ya' : ''}">★</i>`).join('');
+const koin = () => `<div class="koin" aria-label="${data.koin} koin"><b></b>${data.koin}</div>`;
+const kembali = '<button class="bulat kembali" aria-label="Kembali">‹</button>';
+
+function beranda() {
+  sesi++; diam(); game.keMenu(); game.pakaiKart(data.karakter, data.warna);
+  tampil('beranda', `
+    ${koin()}<button class="bulat info" aria-label="Tentang">i</button><button class="ortu">Orang tua</button>
+    <h1>Balap<br><em>Pintar</em></h1>
+    <section class="panel">
+      <div class="baris siapa">
+        ${[['hasan', 'Hasan'], ['hana', 'Hana']].map(([k, n]) => `<button data-k="${k}" aria-pressed="${data.karakter === k}"><i class="${k}"></i>${n}</button>`).join('')}
+      </div>
+      <div class="baris cat">
+        ${WARNA.map(([w, h]) => { const buka = !h || data.punya.includes(w); return `<button data-w="${w}" data-h="${h}" style="--w:${w}" aria-pressed="${data.warna === w}" aria-label="Warna mobil${buka ? '' : `, ${h} koin`}" class="${buka ? '' : 'kunci'}">${buka ? '' : h}</button>`; }).join('')}
+      </div>
+      <div class="topik">
+        ${Object.entries(TOPIK).map(([k, t]) => `<button data-t="${k}" style="--w:${t.warna}"><span class="ikon ${k === 'hijaiyah' ? 'arab' : ''}">${t.ikon}</span>${t.nama}</button>`).join('')}
+      </div>
+    </section>`);
+  klik('[data-k]', (e) => { data.karakter = e.dataset.k; simpan(); beranda(); });
+  klik('[data-w]', (e) => {
+    const { w, h } = e.dataset;
+    if (e.classList.contains('kunci')) {
+      if (data.koin < +h) { e.classList.remove('goyang'); void e.offsetWidth; e.classList.add('goyang'); efek.salah(); return; }
+      data.koin -= +h; data.punya = [...data.punya, w]; efek.menang();
+    }
+    data.warna = w; simpan(); beranda();
+  });
+  klik('.info', tentang); klik('.ortu', gerbangOrtu);
+  klik('[data-t]', (e) => pilihLevel(e.dataset.t));
+}
+
+function tentang() {
+  const d = document.createElement('div'); d.className = 'tirai';
+  d.innerHTML = `<div class="panel tentang"><h2>Tentang</h2>
+    <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting.</p>
+    <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3, bukan suara orang.</p>
+    <button class="utama tutup">Tutup</button></div>`;
+  ui.append(d); klik('.tutup', () => d.remove());
+}
+
+/** Perkalian sederhana, supaya anak tidak masuk (dan menghapus progres) tanpa sengaja. */
+function gerbangOrtu() {
+  const a = 3 + Math.floor(Math.random() * 6), b = 6 + Math.floor(Math.random() * 4), d = document.createElement('div'); d.className = 'tirai';
+  d.innerHTML = `<form class="panel gerbang"><h2>Khusus orang tua</h2><label for="jawab">Berapa ${a} × ${b}?</label><input id="jawab" inputmode="numeric" autocomplete="off" maxlength="3"><p class="ket" aria-live="polite"></p><button class="utama">Buka laporan</button><button type="button" class="kedua batal">Batal</button></form>`;
+  ui.append(d); const isian = d.querySelector('input'); isian.focus();
+  d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); if (+isian.value === a * b) laporan(); else { d.querySelector('.ket').textContent = 'Belum tepat, coba lagi.'; isian.select(); } });
+  klik('.batal', () => d.remove());
+}
+function laporan() {
+  sesi++; diam(); tampil('lap', htmlLaporan(data)); ui.scrollTop = 0;
+  klik('.tutup-laporan', beranda); klik('.latih', (e) => { game.keMenu(); kenalan(e.dataset.t, +e.dataset.i); });
+  const ket = $('.grafik + .ket'); ui.querySelectorAll('.kolom').forEach((k) => ['click', 'pointerenter', 'focus'].forEach((n) => k.addEventListener(n, () => { ui.querySelector('.kolom.pilih')?.classList.remove('pilih'); k.classList.add('pilih'); ket.textContent = k.dataset.ket; })));
+  const pesan = $('.pesan');
+  klik('.bagikan', async () => {
+    const text = teksLaporan(data);
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); pesan.textContent = 'Ringkasan disalin. Tempel di WhatsApp atau catatan.'; } }
+    catch (e) { if (e.name !== 'AbortError') pesan.textContent = 'Browser ini tidak mengizinkan berbagi dari halaman ini.'; }
+  });
+  klik('.hapus', (e) => {
+    if (!e.classList.contains('yakin')) { e.classList.add('yakin'); e.textContent = 'Ya, hapus semuanya'; pesan.textContent = 'Bintang, koin, warna mobil, dan catatan akan hilang. Tidak bisa dikembalikan.'; return; }
+    for (const k of Object.keys(data)) delete data[k]; Object.assign(data, structuredClone(awal)); simpan(); beranda();
+  });
+}
+setInterval(() => { if (layar === 'main' && !game.jeda && !document.hidden) { catatWaktu(data, 5); simpan(); } }, 5000);
+
+const bagianAktif = {};
+function pilihLevel(t, bag = bagianAktif[t] ?? 0) {
+  const T = TOPIK[t], b = data.bintang[t] || [];
+  if (T.bagian) bagianAktif[t] = bag;
+  tampil('level', `${kembali}${koin()}
+    <section class="panel" style="--w:${T.warna}">
+      <h2>${T.nama}</h2>
+      ${T.bagian ? `<div class="tab">${T.bagian.map(([a, n], i) => `<button data-b="${i}" aria-pressed="${i === bag}"><span class="${t === 'hijaiyah' ? 'arab" dir="rtl' : 'latin'}">${a}</span><small>${n}</small></button>`).join('')}</div>` : ''}
+      <div class="peta">${T.level.map((l, i) => {
+        if (T.bagian && l.bagian !== bag) return '';
+        // Level pertama tiap bagian selalu terbuka, supaya bisa mulai dari kemampuan anak.
+        const buka = SEMUA_TERBUKA || i === 0 || T.level[i - 1].bagian !== l.bagian || b[i - 1] > 0;
+        return `<button data-i="${i}" ${buka ? '' : 'disabled'} aria-label="Level ${T.bagian ? i - T.level.findIndex((x) => x.bagian === bag) + 1 : i + 1}${buka ? '' : ', terkunci'}"><strong ${l.baru[0].arab ? 'class="arab" dir="rtl"' : ''}>${buka ? l.judul : '🔒'}</strong><span class="bintang">${bintang(b[i] || 0)}</span></button>`;
+      }).join('')}</div>
+    </section>`);
+  klik('.kembali', beranda);
+  klik('[data-b]', (e) => pilihLevel(t, +e.dataset.b));
+  klik('[data-i]', (e) => kenalan(t, +e.dataset.i));
+}
+
+/** Dengarkan dulu semua huruf baru, baru balapan. */
+function kenalan(t, i) {
+  const T = TOPIK[t], l = T.level[i]; if (T.bagian) bagianAktif[t] = l.bagian;
+  siapkan([...l.baru, ...l.ulang, ...(l.kereta ? l.baru.flatMap((x) => x.suku.map(suku)) : [])]);
+  tampil('kenalan', `${kembali}
+    <section class="panel" style="--w:${T.warna}">
+      <h2>Sentuh dan dengarkan</h2>
+      <div class="kartu ${l.campur ? 'tiga' : l.baru.length > 6 ? 'banyak' : ''}">${l.baru.map((x, j) => `<button data-j="${j}"><strong>${x.suku ? x.suku.map((s) => `<span class="suku">${s}</span>`).join('') : x.ucapJawab ? x.nama.split(' = ')[0] : label(x)}</strong><small>${x.suku1 ? '' : x.suku ? `<span class="besar">${x.gambar}</span>` : x.arab ? x.nama : x.ucapJawab ? x.gambar : t === 'angka' ? x.nama : `${x.gambar} ${x.nama}`}</small></button>`).join('')}</div>
+      <div class="baris pilih">${l.kereta ? '<button class="utama" data-g="kereta"><b aria-hidden="true">🚂</b>Kereta kata</button>' : `<button class="utama" data-g="balap"><b aria-hidden="true">🏎️</b>Balapan</button><button class="utama biru" data-g="balon"><b aria-hidden="true">🎈</b>Balon</button>`}</div>
+    </section>`);
+  klik('.kembali', () => { diam(); pilihLevel(t); });
+  klik('[data-j]', (e) => { ui.querySelectorAll('.kartu .aktif').forEach((x) => x.classList.remove('aktif')); e.classList.add('aktif', 'dengar'); ucapkan(l.baru[e.dataset.j], { jawab: true }); });
+  klik('[data-g]', (e) => bermain(t, i, e.dataset.g));
+}
+
+async function bermain(t, i, jenis) {
+  const balon = jenis === 'balon', kereta = jenis === 'kereta', mini = balon || kereta;
+  const T = TOPIK[t], l = T.level[i], s = ++sesi, lemah = (data.lemah[t] ??= {});
+  const soal = buatSoal(l, lemah);
+  await Promise.all([document.fonts.load('700 100px "Noto Naskh Arabic"', 'بَ'), document.fonts.load('800 100px "Baloo 2"', 'A1')]).catch(() => {});
+  if (s !== sesi) return;
+  siapkan(soal);
+  tampil('main', `
+    <button class="bulat jeda" aria-label="Berhenti sebentar">Ⅱ</button>
+    <button class="tanya" aria-label="Dengarkan lagi" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l12-10v32L16 30H8z" fill="currentColor"/><path d="M34 16q6 8 0 16M39 11q10 13 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span></span></button>
+    <div class="posisi" aria-label="Posisi" ${mini ? 'hidden' : ''}></div>
+    <div class="maju" aria-label="Kemajuan">${soal.map(() => '<i></i>').join('')}</div>
+    <div class="kabar" aria-live="polite"></div>
+    <div class="hitung"></div>`);
+  ui.classList.toggle('balon', balon); ui.classList.toggle('kereta', kereta);
+  $('.jeda').addEventListener('click', () => jeda(t, i, jenis));
+  const tanya = $('.tanya'), kabar = $('.kabar'), posisi = $('.posisi');
+  const ucap = (o) => ulangiSoal && ucapkan(ulangiSoal, o);
+  tanya.addEventListener('click', () => ucap());
+  const cekPosisi = setInterval(() => { if (s !== sesi || layar !== 'main') return clearInterval(cekPosisi); const p = String(game.posisi); if (posisi.textContent !== p) posisi.textContent = p; }, 250);
+  let kabarHabis, dinilai = false;
+
+  const acara = {
+    soal(x) {
+      ulangiSoal = x; dinilai = false; tanya.hidden = false; tanya.classList.remove('denyut'); void tanya.offsetWidth; tanya.classList.add('denyut');
+      tanya.querySelector('span').textContent = x.gambar ?? '';
+      tanya.querySelector('span').className = t === 'angka' && +x.id > 5 ? 'lima' : '';
+      ucap({ kali: x.arab ? 2 : 1 });
+    },
+    ulang: () => ucap(),
+    suku: (x) => { efek.klik(); kabar.className = 'kabar'; ucapkan(x); },
+    berangkat: () => efek.peluit(),
+    jawab(ok, x, dipilih) {
+      if (!dinilai) { dinilai = true; catat(data, t, x, ok, dipilih); }
+      if (ok) { lemah[x.id] = Math.max(0, (lemah[x.id] || 0) - 1); $('.maju i:not(.ya)')?.classList.add('ya'); efek.benar(); if (balon) efek.letus(); }
+      else { lemah[x.id] = (lemah[x.id] || 0) + 2; efek.salah(); }
+      simpan();
+      const tunjuk = ok || !mini ? x : dipilih; // balon dan kereta: sebutkan yang disentuh yang keliru, lalu coba lagi
+      kabar.className = `kabar ${ok ? 'ok' : 'coba'}`;
+      kabar.innerHTML = `<strong>${label(tunjuk)}</strong><span>${ok ? ['Hebat!', 'Masya Allah!', 'Pintar!', 'Keren!'][Math.floor(Math.random() * 4)] : mini ? 'Coba lagi, ya' : 'Yang ini, ya'}<small>${kereta ? '' : balon && !ok && x.ucapJawab ? '' : tunjuk.nama}</small></span>`;
+      clearTimeout(kabarHabis); kabarHabis = setTimeout(() => (kabar.className = 'kabar'), kereta && ok ? 2900 : ok ? 1500 : 2300);
+      setTimeout(() => { if (s !== sesi || layar !== 'main' || game.jeda) return; kereta ? rangkai(ok ? [...x.suku.map(suku), x] : [dipilih, x], ok ? 120 : 350) : ucapkan(x, { jawab: ok || !balon }); }, ok ? 420 : balon ? 650 : 300);
+    },
+    selesai: (h) => { if (s === sesi) hasil(t, i, h, jenis); },
+  };
+  mini ? game.mulaiMini(jenis, soal, l, acara) : game.mulai(soal, l, acara);
+
+  const h = $('.hitung');
+  kalimat('mulai');
+  for (const x of ['3', '2', '1', 'Ayo!']) {
+    h.textContent = x; h.classList.remove('muncul'); void h.offsetWidth; h.classList.add('muncul'); x === 'Ayo!' ? efek.mulai() : efek.hitung();
+    if (x === 'Ayo!') game.jalan();
+    await new Promise((r) => setTimeout(r, 750));
+    while (game.jeda && s === sesi) await new Promise((r) => setTimeout(r, 100));
+    if (s !== sesi) return;
+  }
+  h.remove();
+}
+
+function jeda(t, i, jenis) {
+  if (layar !== 'main' || game.jeda) return;
+  game.jeda = true; diam();
+  const d = document.createElement('div'); d.className = 'tirai';
+  d.innerHTML = '<div class="panel"><h2>Istirahat dulu</h2><button class="utama lanjut">Lanjut main</button><button class="kedua ulang">Ulang dari awal</button><button class="kedua rumah">Ke beranda</button></div>';
+  ui.append(d); d.querySelector('.lanjut').focus();
+  klik('.lanjut', () => { d.remove(); game.jeda = false; });
+  klik('.ulang', () => { game.keMenu(); bermain(t, i, jenis); });
+  klik('.rumah', beranda);
+}
+
+function hasil(t, i, { salah, posisi }, jenis) {
+  const n = salah === 0 ? 3 : salah <= 3 ? 2 : 1, dapat = 5 + n * 5, T = TOPIK[t];
+  const b = (data.bintang[t] ??= []); b[i] = Math.max(b[i] || 0, n); data.koin += dapat; simpan();
+  diam(); efek.menang(); setTimeout(() => layar === 'hasil' && kalimat('hebat'), 1000);
+  const lanjut = i + 1 < T.level.length;
+  tampil('hasil', `${koin()}<section class="panel" style="--w:${T.warna}">
+    <h2>Alhamdulillah!</h2><div class="bintang besar">${bintang(n)}</div>
+    <p>${posisi ? `Juara ${posisi} &nbsp;·&nbsp; ` : ''}+${dapat} koin</p>
+    <button class="utama">${lanjut ? 'Level berikutnya' : 'Pilih level'}</button>
+    <div class="baris"><button class="kedua lagi">Main lagi</button><button class="kedua rumah">Beranda</button></div></section>`);
+  klik('.utama', () => { sesi++; game.keMenu(); lanjut ? kenalan(t, i + 1) : pilihLevel(t); });
+  klik('.lagi', () => { game.keMenu(); bermain(t, i, jenis); });
+  klik('.rumah', beranda);
+}
+
+// Kendali: sentuh kiri / tengah / kanan layar, atau tombol panah.
+const sentuh = (e) => { if (layar === 'main') game.pindah(Math.floor(Math.min(0.999, e.clientX / innerWidth) * 3) - 1); };
+const kanvas = document.getElementById('kanvas');
+kanvas.addEventListener('pointerdown', (e) => { bangunkan(); kanvas.setPointerCapture(e.pointerId); sentuh(e); if (layar === 'main') game.ketuk(e.clientX, e.clientY); });
+kanvas.addEventListener('pointermove', (e) => { if (e.buttons) sentuh(e); });
+addEventListener('keydown', (e) => {
+  if (layar !== 'main') return;
+  if (e.key === 'Escape') $('.jeda').click();
+  if (game.jeda || e.repeat) return;
+  if (e.key === 'ArrowLeft' || e.key === 'a') game.geser(-1);
+  if (e.key === 'ArrowRight' || e.key === 'd') game.geser(1);
+  if (e.key === ' ') { e.preventDefault(); ulangiSoal && ucapkan(ulangiSoal); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && layar === 'main') $('.jeda')?.click(); });
+
+beranda();
+if (import.meta.env.DEV) window.__uji = { game, get data() { return data; } };
