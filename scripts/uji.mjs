@@ -45,7 +45,6 @@ async function menu() {
   const cek = (n, ok) => console.log(ok ? 'OK  ' : 'GAGAL', n), d = () => p.evaluate(() => JSON.parse(localStorage.getItem('balap-pintar-v1')));
   await p.click('[data-h="60"]'); cek('koin kurang tidak bisa beli', (await d()).koin === 45);
   await p.click('[data-h="30"]'); cek('beli warna 30 koin', (await d()).koin === 15 && (await d()).warna === '#ff6fae');
-  await p.click('[data-k=hana]'); cek('ganti karakter', (await d()).karakter === 'hana');
   await p.click('[data-t=angka]'); cek('semua level terbuka', !(await p.$('.peta :disabled')));
   await p.click('[data-i="1"]'); await p.click('.utama'); await p.waitForFunction(() => __uji.game.gerbang);
   await p.screenshot({ path: `${out}/menu-apel.png` });

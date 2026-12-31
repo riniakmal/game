@@ -9,6 +9,7 @@ import { Bebas } from './bebas.js';
 import { Kelas } from './kelas.js';
 import { Peta, belokan, jalur } from './peta.js';
 import { Misi, TUGAS, tugasUntuk } from './misi.js';
+import { aman, namaAnak, PANJANG, rapikan } from '../nama.js';
 
 const svg = (d) => `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
 const IKON = {
@@ -18,7 +19,7 @@ const IKON = {
   peta: svg('<path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3zM12 5v19M20 8v19"/>'), tugas: svg('<rect x="6" y="6" width="20" height="22" rx="3"/><path d="M12 4h8v5h-8zM11 16l2 2 3-4M11 23h10M19 16h3"/>'),
   kamera: svg('<rect x="3" y="10" width="26" height="16" rx="3"/><circle cx="16" cy="18" r="5"/><path d="M11 10l2-4h6l2 4"/>'), kunci: svg('<path d="M20 5a7 7 0 0 0-6.500 9.500L5 23l4 4 8.500-8.500A7 7 0 0 0 27 12l-4 3-5-1-1-5z"/>'), gas: svg('<path d="M16 26V7M7 15l9-9 9 9" stroke-width="4"/>'), rem: svg('<path d="M16 6v19M7 17l9 9 9-9" stroke-width="4"/>'), kiri: svg('<path d="M20 5L9 16l11 11" stroke-width="4.500"/>'), kanan: svg('<path d="M12 5l11 11-11 11" stroke-width="4.500"/>'),
   main: svg('<path d="M9 5l18 11L9 27z" fill="currentColor"/>'), sekolah: svg('<path d="M3 27h26M5 27V15l11-7 11 7v12"/><path d="M13 27v-7h6v7M16 8V3l5 1.500-5 2"/>'), mobil: svg('<path d="M3 21v-5l4-1 4-6h10l5 6 3 1v5z"/><circle cx="9" cy="22" r="3"/><circle cx="23" cy="22" r="3"/>'), rumah: svg('<path d="M4 15L16 5l12 10M7 13v14h18V13M13 27v-8h6v8"/>'), ortu: svg('<circle cx="11" cy="9" r="4"/><path d="M4 27v-4q0-6 7-6t7 6v4"/><circle cx="23" cy="14" r="3"/><path d="M22 20q6 0 6 5v2"/>'), info: svg('<circle cx="16" cy="16" r="12"/><path d="M16 15v7M16 10v.1"/>'), pasang: svg('<path d="M16 4v16M9 14l7 7 7-7M5 27h22"/>'),
-  sapa: svg('<path d="M10 17V8a2 2 0 0 1 4 0v7V5a2 2 0 0 1 4 0v10V7a2 2 0 0 1 4 0v11l2-3a2 2 0 0 1 3 2l-4 8q-2 3-6 3-7 0-7-8z"/><path d="M5 6L3 9M7 3L4 4"/>'), lari: svg('<circle cx="20" cy="6" r="2.600"/><path d="M8 14l5-4 5 1-3 8 5 3v6M15 19l-3 5H6M18 11l3 4h5"/>'),
+  pena: svg('<path d="M5 27l2-7L22 5l5 5L12 25z"/><path d="M19 8l5 5"/>'), sapa: svg('<path d="M10 17V8a2 2 0 0 1 4 0v7V5a2 2 0 0 1 4 0v10V7a2 2 0 0 1 4 0v11l2-3a2 2 0 0 1 3 2l-4 8q-2 3-6 3-7 0-7-8z"/><path d="M5 6L3 9M7 3L4 4"/>'), lari: svg('<circle cx="20" cy="6" r="2.600"/><path d="M8 14l5-4 5 1-3 8 5 3v6M15 19l-3 5H6M18 11l3 4h5"/>'),
 };
 const tb = (k, n, i = IKON[k], c = '') => `<button class="alat ${c}" data-a="${k}" aria-label="${n}">${i}<span>${n}</span></button>`;
 let G = null, B = null, K = null, menyiapkan = null, no = 0, kanvasSiap = false, alat;
@@ -74,14 +75,22 @@ function siapkanDunia() {
 /** Pakai kendaraan pilihan dari garasi. */
 async function pakaiKendaraan() { const k = MOBIL.find((m) => m.id === alat.data.mobil) ?? MOBIL.find((m) => m.id === 'kota'), w = warnaMobil(k); if (B.data.id === k.id && B.warna === w) return; if (B.misi.jenis && !TUGAS[B.misi.jenis].kaki) B.misi.batal(); await B.pasang(k, w); B.warna = w; }
 
+const isiSiapa = (d) => `<i class="${d.karakter}"></i><span>${aman(namaAnak(d))}</span>${IKON.pena}`;
+/** Panel nama dan tokoh. Tokoh yang dipilih langsung tampak di halaman rumah. */
+const KENAL = (d) => `<form class="kenal"><label for="nama-anak">Siapa namamu?</label><input id="nama-anak" type="text" maxlength="${PANJANG}" placeholder="Tulis nama" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${aman(rapikan(d.nama))}">
+  <div class="tokoh" role="group" aria-label="Pilih tokoh">${[['hasan', 'Laki-laki'], ['hana', 'Perempuan']].map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${d.karakter === k}"><i class="${k}"></i>${n}</button>`).join('')}</div><button class="simpan-nama">Simpan</button></form>`;
 const BERANDA = (a) => `<div class="tepi-gelap"></div><h1>Balap<br><em>Pintar</em></h1><nav class="menu"><button class="mulai" disabled>${IKON.main}<span>Main</span></button><button class="ke-sekolah">${IKON.sekolah}<span>Langsung ke sekolah</span></button><button class="garasi-mobil">${IKON.mobil}<span>Garasi</span></button><button class="ortu">${IKON.ortu}<span>Orang tua</span></button><button class="info">${IKON.info}<span>Tentang</span></button><button class="pasang" ${a.bisaPasang() ? '' : 'hidden'}>${IKON.pasang}<span>Pasang di HP</span></button></nav>
-  <div class="siapa" role="group" aria-label="Pilih tokoh">${[['hasan', 'Hasan'], ['hana', 'Hana']].map(([k, n]) => `<button data-k="${k}" aria-pressed="${a.data.karakter === k}"><i class="${k}"></i>${n}</button>`).join('')}</div><p class="muat" role="status">Ciburial sedang disiapkan…</p>`;
+  <button class="siapa" aria-label="Ganti nama dan tokoh">${isiSiapa(a.data)}</button><p class="muat" role="status">Ciburial sedang disiapkan…</p>`;
 /** Layar awal: menu di atas dunia yang hidup. */
 export async function bukaBeranda(a) {
   alat = a; const { ui, tampil, klik, data, simpan } = a, $ = (s) => ui.querySelector(s); siapkanKanvas(document.getElementById('kanvas')); tutupGarasi(); for (const k of Object.keys(acara)) delete acara[k];
   tampil('beranda', BERANDA(a) + a.koin() + a.tombolMusik()); a.pasangMusik(); let masih = true; const layarku = $('.menu'), ada = () => masih && layarku.isConnected;
   klik('.ke-sekolah', () => { masih = false; a.sekolah(); }); klik('.ortu', a.gerbangOrtu); klik('.info', a.tentang); klik('.pasang', async () => { if (!(await a.pasang())) a.tentang(); });
-  klik('.garasi-mobil', () => { masih = false; bukaGarasi(a, a.beranda); }); klik('[data-k]', (e) => { data.karakter = e.dataset.k; simpan(); ui.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', x === e)); B?.P.pakai(data.karakter); if (B) B.P.sapa = 2; });
+  klik('.garasi-mobil', () => { masih = false; bukaGarasi(a, a.beranda); }); klik('.siapa', () => {
+    $('.siapa').insertAdjacentHTML('afterend', KENAL(data)); ui.classList.add('isi-nama'); const f = $('.kenal'), n = $('#nama-anak');
+    klik('.kenal [data-k]', (e) => { data.karakter = e.dataset.k; simpan(); f.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', x === e)); B?.P.pakai(data.karakter); if (B) B.P.sapa = 2; });
+    f.addEventListener('submit', (e) => { e.preventDefault(); a.efek.klik(); n.blur(); data.nama = rapikan(n.value); simpan(); f.remove(); ui.classList.remove('isi-nama'); $('.siapa').innerHTML = isiSiapa(data); $('.siapa').focus({ preventScroll: true }); if (B) B.P.sapa = 2; });
+  });
   klik('.mulai', () => { masih = false; bukaDunia(a); }); if (!B) { pentas(null); ui.classList.add('memuat'); }
   try { const b = await siapkanDunia(); if (!b || !ada()) return; await pakaiKendaraan(); if (!ada()) return; b.misi.batal(); b.petunjuk.setel(null); if (b.mode === 'mobil') { b.vf = 0; b.turun(); } b.menu = true; b.tahan = false; b.P.pakai(data.karakter); b.keAwal(); b.pintu = b.alihKam = 0; b.dunia.langkah(b.x, b.z, true); pentas(b); ui.classList.remove('memuat'); $('.muat').hidden = true; $('.mulai').disabled = false; }
   catch (e) { console.warn('Dunia gagal dimuat', e); if (ada()) $('.muat').textContent = 'Dunia belum bisa dibuka. Periksa internet. Belajar di sekolah tetap bisa.'; }
@@ -109,7 +118,7 @@ export async function bukaDunia(a, mulai) {
     laju: (v) => { const e = $('.laju b'); if (e && +e.textContent !== v) e.textContent = v; }, koin: (n, t) => { tambahKoin(1); efek.benar(); if (n === t) { efek.menang(); pesan('Semua koin di jalan terkumpul!'); kalimat('hebat'); } }, penyok: (v) => { const e = $('.betul'); if (e) e.hidden = !v; },
     tangki: (v, arah) => { const e = $('.tangki'); if (!e) return; const p = Math.round(v * 100); if (e.ariaValueNow !== `${p}`) { e.ariaValueNow = p; e.querySelector('i').style.width = `${p}%`; } e.classList.toggle('kurang', v < 0.25); e.querySelector('b').style.rotate = `${arah}rad`; },
     menipis: () => { pesan('Bensin hampir habis! Ikuti panah ke pom bensin', 6000); suara(['isi-bensin']); }, tolong: () => pesan('Kembali ke jalan, ya'), mulaiIsi: () => pesan('Mengisi bensin…', 5000), penuh: () => { efek.menang(); pesan('Bensin penuh!'); suara(['bensin-penuh']); }, selesai: (n) => { efek.menang(); pesan(n === 'cuci' ? 'Sudah bersih lagi!' : 'Sudah diperbaiki!'); },
-    ganti: () => { lepasKendali(); mode(); }, kabar: (t, d) => { misi.kabar = t; labelTujuan(); pesan(t, 4200); suara(d); }, hitung: (n, t) => { pesan(t ?? `${n}`, 1300); if (n <= 10) ucapkan({ audio: `audio/angka/${n}.mp3` }); }, bunyi: (d) => suara(d), benar: () => efek.benar(), salah: () => { efek.salah(); pesan('Coba lagi, ya', 1500); }, beres: () => { tambahKoin(5); efek.menang(); labelTujuan(); pesan('Misi selesai! +5 koin', 4500); suara(['tugas-selesai']); },
+    ganti: () => { lepasKendali(); mode(); }, kabar: (t, d) => { misi.kabar = t; labelTujuan(); pesan(t, 4200); suara(d); }, hitung: (n, t) => { pesan(t ?? `${n}`, 1300); if (n <= 10) ucapkan({ audio: `audio/angka/${n}.mp3` }); }, bunyi: (d) => suara(d), benar: () => efek.benar(), salah: () => { efek.salah(); pesan('Coba lagi, ya', 1500); }, beres: () => { tambahKoin(5); efek.menang(); labelTujuan(); pesan(`Hebat, ${namaAnak(data)}! Misi selesai, +5 koin`, 4500); suara(['tugas-selesai']); },
   });
   const mode = () => { const k = b.mode === 'kaki'; ui.classList.toggle('jalan-kaki', k); $('.naik span').textContent = k ? 'Naik' : 'Turun'; $('[data-a=klakson]').hidden = $('[data-a=lampu]').hidden = $('[data-a=kamera]').hidden = k; };
   // Tiap beberapa saat: nama jalan, jam, jarak, rambu belok, dan tombol yang sesuai tempatnya
@@ -134,6 +143,6 @@ export async function bukaDunia(a, mulai) {
   ui.querySelectorAll('.pedal [data-t]').forEach((e) => { const t = e.dataset.t, set = (v) => (ev) => { ev.preventDefault(); bangunkan(); if (v) { try { e.setPointerCapture(ev.pointerId); } catch { /* sentuhan sudah lepas */ } } b.kendali[t] = v; e.classList.toggle('tekan', !!v); }; e.addEventListener('pointerdown', set(1)); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(n, set(0)); e.addEventListener('contextmenu', (ev) => ev.preventDefault()); });
   ui.querySelectorAll('[data-a]').forEach((e) => e.addEventListener('click', () => { bangunkan(); const t = e.dataset.a; if (t === 'kamera') { efek.klik(); b.gantiKamera(); } else if (t === 'klakson') b.klakson(); else if (t === 'sapa') { b.sapa(); suara(['halo']); } else if (t === 'tugas') bukaTugas(); else if (t === 'lampu') e.setAttribute('aria-pressed', b.alihLampu()); else if (b.perbaiki()) { efek.menang(); pesan('Sudah diperbaiki!'); } }));
   $('[data-a=lampu]').setAttribute('aria-pressed', b.lampu); if (mulai === 'sekolah') { const p = b.T.pintu; b.P.taruh(p.x, p.z, -p.a); D.langkah(p.x, p.z, true); } mode(); lanjutDunia(); pentas(b); labelTujuan();
-  if (!mulai) { if (data.tahu.sekolah) pesan('Sentuh Misi untuk memilih petualangan', 4500); else { keSekolah(); pesan('Ayo berangkat ke sekolah!', 5000); suara(['ayo-sekolah', 'naik-dulu']); } } else if (mulai === 'sekolah') { pesan('Mau main apa lagi?', 3000); }
+  if (!mulai) { if (data.tahu.sekolah) pesan(`Halo, ${namaAnak(data)}! Sentuh Misi untuk memilih petualangan`, 4500); else { keSekolah(); pesan(`Halo, ${namaAnak(data)}! Ayo berangkat ke sekolah!`, 5000); suara(['ayo-sekolah', 'naik-dulu']); } } else if (mulai === 'sekolah') { pesan('Mau main apa lagi?', 3000); }
 }
 if (import.meta.env.DEV) window.__mobil = { get G() { return G; }, get B() { return B; }, get K() { return K; } };

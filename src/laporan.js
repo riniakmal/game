@@ -1,3 +1,4 @@
+import { aman, namaAnak } from './nama.js';
 import { TOPIK } from './materi.js';
 
 const HARI_SIMPAN = 60, JEJAK = 5;
@@ -63,7 +64,7 @@ export function htmlLaporan(data) {
   const r = ringkas(data), maks = Math.max(1, ...r.hari.map((h) => h.soal)), puncak = r.hari.findIndex((h) => h.soal === maks);
   const ada = r.grup.some((g) => g.dicoba), persen = r.soal ? Math.round((r.benar / r.soal) * 100) : 0;
   const ket = (h) => `${tgl(h.d, { weekday: 'long', day: 'numeric', month: 'short' })}: ${h.soal} soal, ${h.benar} langsung benar, ${Math.round(h.detik / 60)} menit`;
-  return `<main class="laporan"><header><button class="bulat tutup-laporan" aria-label="Kembali ke game">‹</button><h1>Laporan belajar</h1></header>
+  return `<main class="laporan"><header><button class="bulat tutup-laporan" aria-label="Kembali ke game">‹</button><h1>Laporan belajar${data.nama ? ` ${aman(namaAnak(data))}` : ''}</h1></header>
   ${!ada ? '<section><h2>Belum ada catatan</h2><p>Catatan mulai dihitung sejak anak bermain dengan versi ini. Ajak anak main satu level, lalu buka lagi halaman ini.</p></section>' : `
   <section class="saran"><h2>${!r.saran ? 'Semua yang dicoba sudah dikuasai' : r.saran.jenis === 'latih' ? 'Latih berikutnya' : 'Lanjutkan berikutnya'}</h2>
     ${r.saran ? `<p>${r.saran.nama}: ${r.saran.q.slice(0, 5).map((q) => nm(q.x)).join(', ')}</p><button class="utama latih" data-t="${r.saran.t}" data-i="${r.saran.i}">Buka level ini</button>` : '<p>Ajak anak mencoba level atau materi baru.</p>'}
@@ -88,6 +89,6 @@ export function htmlLaporan(data) {
 
 export function teksLaporan(data) {
   const r = ringkas(data), polos = (x) => (x.arab ? `${x.label} (${x.nama})` : x.ucapJawab ? x.nama.split(' = ')[0] : x.label);
-  return ['Laporan belajar Balap Pintar', `7 hari terakhir: ${r.aktif} hari bermain, ${r.menit} menit, ${r.soal} soal, ${r.benar} langsung benar.`,
+  return [`Laporan belajar ${data.nama ? `${namaAnak(data)} di ` : ''}Balap Pintar`, `7 hari terakhir: ${r.aktif} hari bermain, ${r.menit} menit, ${r.soal} soal, ${r.benar} langsung benar.`,
     ...r.grup.filter((g) => g.dicoba).map((g) => `• ${g.nama}: ${g.kuasai} dari ${g.isi.length} dikuasai${g.latih ? `. Perlu latihan: ${g.isi.filter((q) => q.s === 'latih').map((q) => polos(q.x)).join(', ')}` : ''}`)].join('\n');
 }

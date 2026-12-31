@@ -5,6 +5,7 @@ import './style.css';
 import { Balapan } from './balapan.js';
 import { TOPIK, buatSoal, suku } from './materi.js';
 import { JILID, urai } from './buku.js';
+import { aman, namaAnak } from './nama.js';
 import { catat, catatWaktu, htmlLaporan, teksLaporan } from './laporan.js';
 import { suasanaMusik } from './musik.js';
 import { adaVersiBaru, apel, bisaPasang, pasang, siapkanAplikasi, terpasang } from './aplikasi.js';
@@ -50,7 +51,7 @@ async function beranda() {
 function sekolah(masuk) {
   if (typeof masuk === 'boolean') dariDunia = masuk; const s = ++sesi; diam(); game.keMenu(); game.pakaiKart(data.karakter, data.warna);
   tampil('sekolah', `${kembali}${koin()}
-    <section class="panel"><h2>Mau belajar apa?</h2>
+    <section class="panel"><h2>${data.nama ? `${aman(namaAnak(data))}, mau` : 'Mau'} belajar apa?</h2>
       <button class="iqro" aria-label="Belajar Iqro"><span class="ikon arab" aria-hidden="true">إِقْ</span>Belajar Iqro</button>
       <div class="topik">
         ${Object.entries(TOPIK).map(([k, t]) => `<button data-t="${k}" style="--w:${t.warna}"><span class="ikon ${k === 'hijaiyah' ? 'arab' : ''}">${t.ikon}</span>${t.nama}</button>`).join('')}
@@ -276,7 +277,7 @@ function hasil(t, i, { salah, posisi }, jenis) {
   diam(); efek.menang(); setTimeout(() => layar === 'hasil' && kalimat('hebat'), 1000);
   const lanjut = i + 1 < T.level.length;
   tampil('hasil', `${koin()}<section class="panel" style="--w:${T.warna}">
-    <h2>Alhamdulillah!</h2><div class="bintang besar">${bintang(n)}</div>
+    <h2>Alhamdulillah${data.nama ? `, ${aman(namaAnak(data))}` : ''}!</h2><div class="bintang besar">${bintang(n)}</div>
     <p>${posisi ? `Juara ${posisi} &nbsp;·&nbsp; ` : ''}+${dapat} koin</p>
     <button class="utama">${lanjut ? 'Level berikutnya' : 'Pilih level'}</button>
     <div class="baris"><button class="kedua lagi">Main lagi</button><button class="kedua rumah">Kelas</button></div></section>`);

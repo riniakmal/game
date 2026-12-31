@@ -101,7 +101,7 @@ export class Bebas {
     const k = this.kendali, d = this.data, arah = (k.kanan - k.kiri), D = this.dunia; const laju = Math.abs(this.vf);
     this.setir = lerp(this.setir, arah * Math.min(0.62, Math.atan(this.poros * 11.5 / Math.max(1, laju * laju))), arah ? 5 : 8, dt); const aspal = this.diAspal; const naik = Math.sin(this.miring ?? 0); const batas = Math.min(d.laju * (aspal ? 1 : d.tanah ?? 0.55), this.bensin > 0 ? 99 : 5); // tangki kosong: jalan pelan, supaya tetap bisa sampai ke pom
     this.bensin = Math.max(0, this.bensin - laju * dt / 6000);
-    if (this.diGround) {
+    const yaw0 = this.yaw; if (this.diGround) {
       if (k.gas && !this.jeda) this.vf += (this.vf < 0 ? 16 : d.tarik * Math.max(0, 1 - this.vf / batas)) * dt; if (k.rem && !this.jeda) this.vf = this.vf > 0.4 ? Math.max(0, this.vf - 17 * dt) : Math.max(-6.5, this.vf - 5 * dt); if (!k.gas && !k.rem) this.vf -= Math.sign(this.vf) * Math.min(laju, (1.6 + laju * 0.16) * dt); if (Math.abs(this.vf) > 0.4 || k.gas) this.vf -= naik * 3.2 * dt; if (this.vf > batas) this.vf = lerp(this.vf, batas, 1.6, dt);
       const f = this.maju, r = this.samping; let wx = f[0] * this.vf + r[0] * this.vs, wz = f[1] * this.vf + r[1] * this.vs; const yr = this.vf * Math.tan(this.setir) / this.poros; this.yaw += (-yr + this.wy) * dt; const f2 = this.maju, r2 = this.samping; this.vf = wx * f2[0] + wz * f2[1]; this.vs = wx * r2[0] + wz * r2[1]; const cengkeram = aspal ? (k.rem && laju > 7 ? 3.2 : 8.5) : 4; const vs0 = this.vs; this.vs *= Math.exp(-cengkeram * dt); this.vf += Math.sign(this.vf) * Math.abs(vs0 - this.vs) * 0.25; this.seret = Math.abs(this.vs);
       this.gx = lerp(this.gx ?? 0, yr * this.vf, 6, dt);
@@ -109,8 +109,8 @@ export class Bebas {
     this.wy *= Math.exp(-3.4 * dt); const f = this.maju, r = this.samping, x0 = this.x, z0 = this.z; this.x += (f[0] * this.vf + r[0] * this.vs) * dt; this.z += (f[1] * this.vf + r[1] * this.vs) * dt;
     // Tinggi tanah di poros depan dan belakang
     const p2 = this.poros / 2, hd = D.tinggi(this.x + f[0] * p2, this.z + f[1] * p2), hb = D.tinggi(this.x - f[0] * p2, this.z - f[1] * p2), gy = Math.max((hd + hb) / 2, D.tinggi(this.x, this.z) - 0.3);
-    if (gy - this.y > 0.42) { this.x = x0; this.z = z0; const s = Math.sign(this.vf) || 1; if (Math.abs(this.vf) > 2.6) { const q = V(this.x + f[0] * s * 2, this.y + 0.5, this.z + f[1] * s * 2); this.lesak(q, V(-f[0] * s, 0, -f[1] * s), Math.min(1, laju / 20)); bunyikan.tabrak(Math.min(1, laju / 18)); this.kepul(q, '#d9d4c8', 6); } this.vf *= -0.3; return; }
-    this.vy -= 13 * dt; let y = this.y + this.vy * dt; if (y <= gy + 0.004) { if (!this.diGround && this.vy < -3) { this.vAngguk -= 0.5; bunyikan.krucil(); this.getar = 0.2; this.kepul(V(this.x, gy + 0.1, this.z), '#cfc7b4', 6); } const naik = (gy - (this.gy ?? gy)) / dt; y = gy; this.vy = jepit(naik, 0, 9); this.diGround = true; } else if (y - gy > 0.09) this.diGround = false; this.gy = gy; this.y = y;
+    if (gy - this.y > 0.42) { this.x = x0; this.z = z0; this.yaw = yaw0; const s = Math.sign(this.vf) || 1; if (Math.abs(this.vf) > 2.6) { const q = V(this.x + f[0] * s * 2, this.y + 0.5, this.z + f[1] * s * 2); this.lesak(q, V(-f[0] * s, 0, -f[1] * s), Math.min(1, laju / 20)); bunyikan.tabrak(Math.min(1, laju / 18)); this.kepul(q, '#d9d4c8', 6); } this.vf *= -0.3; return; }
+    this.vy -= 13 * dt; let y = this.y + this.vy * dt; if (y <= gy + 0.004) { if (!this.diGround && this.vy < -3) { this.vAngguk -= 0.5; bunyikan.krucil(); this.getar = 0.2; this.kepul(V(this.x, gy + 0.1, this.z), '#cfc7b4', 6); } const naik = (gy - (this.gy ?? gy)) / dt; y = gy; this.vy = jepit(naik, 0, 2.4); this.diGround = true; } else if (y - gy > 0.09) this.diGround = false; this.gy = gy; this.y = y;
     const mir = this.diGround ? Math.atan2(hd - hb, this.poros) : lerp(this.miring ?? 0, -0.08, 0.8, dt); this.miring = this.diGround ? lerp(this.miring ?? 0, mir, 16, dt) : mir;
     // Tabrakan
     const c = [], L = this.lebar; for (const l of this.lingkar) c.push([-f[0] * l, -f[1] * l]); const dk = D.dekat(this.x, this.z, 8);
@@ -176,6 +176,6 @@ export class Bebas {
   /** Layar awal: pemain dan kendaraannya di depan rumah. */
   kamMenu(c, tegak) { const [x, z, ax, az] = this.T.awal.kam, P = this.P, g = Math.sin(this.t * 0.25) * 0.35; c.position.set(x + ax * g, this.dunia.tinggi(x, z) + 1.5, z + az * g); const mx = P.x * 0.6 + this.x * 0.4, mz = P.z * 0.6 + this.z * 0.4, dx = mx - x, dz = mz - z, k = tegak ? 0 : 0.27; c.lookAt(mx + dz * k, P.y + (tegak ? 0.1 : 0.95), mz - dx * k); return tegak ? 58 : 36; }
   /** Perangkat tetap lambat: matikan bayangan, lalu perpendek jarak pandang. */
-  hemat() { const m = this.langit.matahari; if (m.castShadow) m.castShadow = false; else if (this.dunia.jangkau > 1) { this.dunia.jangkau--; this.scene.fog.density *= 1.5; } }
+  hemat() { const m = this.langit.matahari; if (m.castShadow) m.castShadow = false; else if (this.dunia.jangkau > 1) { this.dunia.jangkau--; this.langit.tebal *= 1.5; } }
   tutup() { this.tamat = true; this.mesin?.buang(); this.scene.traverse((o) => { if (o.isMesh) { if (!o.userData.bagian) o.geometry.dispose(); } }); if (this.mobil) buangMobil(this.mobil); this.langit.matahari.shadow.dispose(); }
 }
