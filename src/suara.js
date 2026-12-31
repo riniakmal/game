@@ -12,6 +12,8 @@ const cariSuara = () => { suaraId = window.speechSynthesis?.getVoices().find((v)
 cariSuara();
 window.speechSynthesis?.addEventListener?.('voiceschanged', cariSuara);
 
+/** Pengolah suara browser, untuk suara mobil. */
+export const konteks = () => { bangunkan(); return ctx; };
 /** Browser hanya mengizinkan suara setelah layar disentuh. */
 export function bangunkan() {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)();

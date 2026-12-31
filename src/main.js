@@ -51,6 +51,7 @@ function beranda() {
         ${WARNA.map(([w, h]) => { const buka = !h || data.punya.includes(w); return `<button data-w="${w}" data-h="${h}" style="--w:${w}" aria-pressed="${data.warna === w}" aria-label="Warna mobil${buka ? '' : `, ${h} koin`}" class="${buka ? '' : 'kunci'}">${buka ? '' : h}</button>`; }).join('')}
       </div>
       <button class="iqro" aria-label="Belajar Iqro"><span class="ikon arab" aria-hidden="true">إِقْ</span>Belajar Iqro</button>
+      <button class="garasi-mobil"><svg viewBox="0 0 64 32" aria-hidden="true"><path d="M3 22v-6q0-3 4-3.500l8-1 8-7q2-1.500 5-1.500h12q4 0 7 3l6 6 5 1.500q3 1 3 4V22z" fill="#e8432f"/><path d="M20 11.500l6-5q1-.8 3-.8h3v5.800zM36 5.700h4q2.500 0 4.500 2l4 3.800H36z" fill="#dff3fb"/><circle cx="16" cy="23" r="6.500" fill="#17233f"/><circle cx="16" cy="23" r="2.800" fill="#fff"/><circle cx="48" cy="23" r="6.500" fill="#17233f"/><circle cx="48" cy="23" r="2.800" fill="#fff"/></svg>Garasi Mobil</button>
       <div class="topik">
         ${Object.entries(TOPIK).map(([k, t]) => `<button data-t="${k}" style="--w:${t.warna}"><span class="ikon ${k === 'hijaiyah' ? 'arab' : ''}">${t.ikon}</span>${t.nama}</button>`).join('')}
       </div>
@@ -66,7 +67,11 @@ function beranda() {
   });
   klik('.pasang', async () => { if (!(await pasang())) tentang(); });
   klik('.info', tentang); klik('.ortu', gerbangOrtu); pasangMusik();
-  klik('[data-t]', (e) => pilihLevel(e.dataset.t)); klik('.iqro', rakBuku);
+  klik('[data-t]', (e) => pilihLevel(e.dataset.t)); klik('.iqro', rakBuku); klik('.garasi-mobil', keGarasi);
+}
+async function keGarasi() {
+  try { const m = await import('./mobil/index.js'); if (layar !== 'beranda') return; diam(); await m.bukaGarasi({ ui, game, tampil, klik, data, simpan, beranda, efek, ucapkan, kalimat, bangunkan }); }
+  catch (e) { console.warn('Garasi gagal dibuka', e); }
 }
 
 function tentang() {
@@ -75,6 +80,7 @@ function tentang() {
     <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting. Huruf mati dan tanwin: dataset "makharij-huruf" oleh mark-muhammad, lisensi MIT. Ayat: bacaan Atcovi di Wikimedia Commons, bebas dipakai (CC0); teks ayat dari Al-Qur’an Kemenag.</p>
     <p><b>Belajar Iqro:</b> urutan belajarnya mengikuti metode Iqro’ karya KH. As’ad Humam (AMM Yogyakarta). Halaman latihannya disusun sendiri; ini bukan buku resmi terbitan AMM.</p>
     <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3 dan Chatterbox, bukan suara orang.</p>
+    <p><b>Mobil 3D:</b> karya Daniel Zhabotinsky, ProPolyModels, agungkuncoro13021986 (Sketchfab), serta Eric Chadwick, DGG, dan Unity Fan (Khronos glTF Sample Assets), lisensi CC BY 4.0, telah diubah. <a href="mobil/KREDIT.txt" target="_blank" rel="noopener">Daftar lengkap</a>. Bentuknya bukan mobil merek tertentu.</p>
     ${terpasang() ? '' : `<p><b>Pasang di HP:</b> ${apel ? 'di Safari, sentuh tombol Bagikan, lalu “Tambahkan ke Layar Utama”.' : 'buka menu browser, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.'} Setelah itu game bisa dimainkan tanpa internet.</p>`}
     <button class="utama tutup">Tutup</button></div>`;
   ui.append(d); klik('.tutup', () => d.remove());

@@ -1,0 +1,27 @@
+KREDIT MOBIL 3D - BALAP PINTAR
+
+Semua model di folder ini berlisensi Creative Commons Attribution 4.0 (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+super.glb   "Car Concept" oleh Eric Chadwick dan DGG, berdasarkan "Free Concept Car 004" karya Unity Fan (CC0)
+            https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept (logo Khronos dihapus)
+mpv.glb     "Generic SUV - Low poly model" oleh Daniel Zhabotinsky, bentuknya diubah menjadi mobil keluarga
+suv.glb     https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d
+kota.glb    "Modern Hatchback - Low Poly model" oleh Daniel Zhabotinsky
+            https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd
+sedan.glb   "Japanese sedan '86 - Low poly model" oleh Daniel Zhabotinsky (mesinnya juga dipakai di mpv, suv, dan kota)
+            https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a
+pikap.glb   "Generic 90s light pickup - Low poly model" oleh Daniel Zhabotinsky
+            https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f
+truk.glb    "'90 Light Commercial Truck - Low poly model" oleh Daniel Zhabotinsky
+            https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa
+jip.glb     "Jeep CJ6 Extended - Low poly model" oleh Daniel Zhabotinsky
+            https://sketchfab.com/3d-models/22732575b0644cc9b65cf21857288189
+angkot.glb  "Suzuki Carry Minivan" oleh ProPolyModels
+            https://sketchfab.com/3d-models/5c0007c0c6ed4d298b8c80646efa09d2
+bus.glb     "indonesian bus Ecoline" oleh agungkuncoro13021986
+            https://sketchfab.com/3d-models/fda12812ab1147b79c1a6c7aa3adc5f8
+
+Perubahan: model dipisah per bagian supaya pintu, kap, bagasi, dan roda bisa bergerak; setir dipindah ke kanan; logo dan
+lencana merek dihapus; kursi, setir, pelat nomor, stiker, dan cat ditambah atau diganti; ukuran berkas diperkecil.
+Caranya ada di folder scripts/mobil. Nama mobil di game sengaja umum; tidak ada hubungan dengan merek mobil mana pun.

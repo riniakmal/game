@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { mat, mesh } from './model.js';
 
-// Bumi melengkung: titik yang jauh diturunkan sedikit di vertex shader.
+// Bumi melengkung: titik yang jauh diturunkan sedikit di vertex shader. Mode mobil memakai FogExp2 supaya tetap datar.
 THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace(
   'gl_Position = projectionMatrix * mvPosition;',
-  'mvPosition.y -= mvPosition.z * mvPosition.z * 0.00055;\n\tgl_Position = projectionMatrix * mvPosition;');
+  '#ifndef FOG_EXP2\n\tif (projectionMatrix[3][3] == 0.0) mvPosition.y -= mvPosition.z * mvPosition.z * 0.00055;\n\t#endif\n\tgl_Position = projectionMatrix * mvPosition;');
 
 export const PANJANG = 90, N = 3, LEBAR = 11;
 const acak = (a, b) => a + Math.random() * (b - a);
