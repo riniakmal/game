@@ -1,0 +1,20 @@
+{
+  "name": "Balap Pintar",
+  "short_name": "Balap Pintar",
+  "description": "Belajar hijaiyah, huruf, membaca, dan angka sambil bermain.",
+  "lang": "id",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#8edcff",
+  "theme_color": "#8edcff",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

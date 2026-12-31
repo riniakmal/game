@@ -6,6 +6,7 @@ import { Balapan } from './balapan.js';
 import { TOPIK, buatSoal, suku } from './materi.js';
 import { catat, catatWaktu, htmlLaporan, teksLaporan } from './laporan.js';
 import { suasanaMusik } from './musik.js';
+import { adaVersiBaru, apel, bisaPasang, pasang, siapkanAplikasi, terpasang } from './aplikasi.js';
 import { aturMusik, bangunkan, diam, efek, kalimat, rangkai, siapkan, ucapkan } from './suara.js';
 
 const WARNA = [['#ff4b3e', 0], ['#2f7df6', 0], ['#ffc21f', 0], ['#ff6fae', 30], ['#22c08b', 60], ['#7c4dff', 100]];
@@ -23,7 +24,9 @@ const ui = document.getElementById('ui');
 const game = new Balapan(document.getElementById('kanvas'));
 let layar = '', sesi = 0, ulangiSoal = null;
 
-function tampil(nama, html) { layar = nama; suasanaMusik(nama === 'main' ? 'main' : 'menu'); ui.className = nama; ui.innerHTML = html; }
+/** Satu langkah riwayat, supaya tombol kembali HP tidak langsung menutup game. */
+const jagaKembali = () => { if (!history.state?.jaga) history.pushState({ jaga: 1 }, ''); };
+function tampil(nama, html) { layar = nama; if (nama !== 'beranda') jagaKembali(); suasanaMusik(nama === 'main' ? 'main' : 'menu'); ui.className = nama; ui.innerHTML = html; }
 const $ = (s) => ui.querySelector(s);
 const klik = (s, f) => ui.querySelectorAll(s).forEach((e) => e.addEventListener('click', () => { bangunkan(); efek.klik(); f(e); }));
 const label = (i) => `<span ${i.arab ? 'class="arab" lang="ar" dir="rtl"' : ''}>${i.label}</span>`;
@@ -34,9 +37,10 @@ const pasangMusik = () => klik('.musik', (e) => { data.musik = !data.musik; simp
 const kembali = '<button class="bulat kembali" aria-label="Kembali">‹</button>';
 
 function beranda() {
+  if (adaVersiBaru()) return location.reload(); // pembaruan dipasang di sela permainan, tidak pernah di tengahnya
   sesi++; diam(); game.keMenu(); game.pakaiKart(data.karakter, data.warna);
   tampil('beranda', `
-    ${koin()}<button class="bulat info" aria-label="Tentang">i</button><button class="ortu">Orang tua</button>${tombolMusik()}
+    ${koin()}<button class="bulat info" aria-label="Tentang">i</button><button class="ortu">Orang tua</button>${tombolMusik()}<button class="pasang" ${bisaPasang() ? '' : 'hidden'}>Pasang</button>
     <h1>Balap<br><em>Pintar</em></h1>
     <section class="panel">
       <div class="baris siapa">
@@ -58,6 +62,7 @@ function beranda() {
     }
     data.warna = w; simpan(); beranda();
   });
+  klik('.pasang', async () => { if (!(await pasang())) tentang(); });
   klik('.info', tentang); klik('.ortu', gerbangOrtu); pasangMusik();
   klik('[data-t]', (e) => pilihLevel(e.dataset.t));
 }
@@ -67,6 +72,7 @@ function tentang() {
   d.innerHTML = `<div class="panel tentang"><h2>Tentang</h2>
     <p><b>Suara hijaiyah:</b> rekaman santri Pondok Tahfidz Yanbu'ul Qur'an Menawan, Kudus. Dataset "Pelafalan Huruf Hijaiyah" oleh Reinjin, lisensi AFL-3.0, telah disunting.</p>
     <p><b>Suara Indonesia:</b> dibuat oleh komputer dengan Supertonic 3, bukan suara orang.</p>
+    ${terpasang() ? '' : `<p><b>Pasang di HP:</b> ${apel ? 'di Safari, sentuh tombol Bagikan, lalu “Tambahkan ke Layar Utama”.' : 'buka menu browser, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.'} Setelah itu game bisa dimainkan tanpa internet.</p>`}
     <button class="utama tutup">Tutup</button></div>`;
   ui.append(d); klik('.tutup', () => d.remove());
 }
@@ -250,5 +256,15 @@ addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => { aturMusik(data.musik && !document.hidden); if (document.hidden && layar === 'main') $('.jeda')?.click(); });
 
+// Tombol kembali HP: jeda saat bermain, mundur satu layar di menu, dan keluar hanya dari beranda.
+addEventListener('popstate', () => {
+  const tirai = $('.tirai');
+  if (tirai) { const t = tirai.querySelector('.tutup, .batal'); if (t) t.click(); else jagaKembali(); }
+  else if (layar === 'main') { $('.jeda').click(); jagaKembali(); }
+  else if (layar !== 'beranda') ($('.kembali') ?? $('.tutup-laporan') ?? $('.rumah'))?.click();
+});
+
+// Beranda tidak digambar ulang di sini: kabar dari browser bisa datang tepat saat anak mengetuk tombol.
+siapkanAplikasi(() => { if (layar !== 'beranda') return; $('.pasang').hidden = !bisaPasang(); if (adaVersiBaru() && !$('.tirai')) beranda(); });
 beranda();
 if (import.meta.env.DEV) window.__uji = { game, get data() { return data; } };

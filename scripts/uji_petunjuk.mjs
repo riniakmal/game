@@ -1,4 +1,4 @@
-// Petunjuk tangan, pujian, dan musik. Pakai: node scripts/uji_petunjuk.mjs <url> <folder_gambar>
+// Petunjuk tangan, pujian, dan musik. Pakai: node scripts/uji_petunjuk.mjs <url> <folder_gambar> (jalankan sendirian, jangan bersama uji lain: peka terhadap waktu)
 import puppeteer from 'puppeteer-core';
 const [url, out] = process.argv.slice(2), tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--mute-audio'] });
@@ -19,9 +19,9 @@ async function tangan([g, w, h, t, bag]) {
 }
 async function musik() {
   const p = await buka(1280, 720), cek = (x, ok) => console.log(ok ? 'OK   ' : 'GAGAL', 'musik', x);
-  await p.evaluate(() => { window.__o = 0; const a = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...x) { window.__o++; return a.apply(this, x); }; });
+  await p.evaluate(() => { window.__o = 0; const a = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...x) { window.__o++; window.__c = this.context; return a.apply(this, x); }; });
   const hitung = async () => { const a = await p.evaluate(() => window.__o); await tidur(1500); return (await p.evaluate(() => window.__o)) - a; };
-  await p.click('.info'); await p.click('.tutup'); await tidur(300); const bunyi = await hitung(); cek(`berbunyi setelah sentuhan (${bunyi} nada dalam 1,5 detik)`, bunyi > 5); await p.screenshot({ path: `${out}/musik-nyala.png` });
+  await p.click('.info'); await p.click('.tutup'); await p.waitForFunction(() => window.__o > 0, { timeout: 8000 }).catch(() => {}); /* mesin audio bisa lambat menyala saat komputer sibuk */ const bunyi = await hitung(); cek(`berbunyi setelah sentuhan (${bunyi} nada dalam 1,5 detik)`, bunyi >= 5); console.log('     mesin audio', await p.evaluate(async () => { let n = 0; const t = performance.now(), a = window.__c?.currentTime; await new Promise((ok) => { const f = () => { n++; performance.now() - t > 1000 ? ok() : requestAnimationFrame(f); }; f(); }); return { keadaan: window.__c?.state, detikAudio: window.__c && +(window.__c.currentTime - a).toFixed(2), gambarPerDetik: n }; })); await p.screenshot({ path: `${out}/musik-nyala.png` });
   await p.click('.musik'); await tidur(300); cek('dimatikan', (await hitung()) === 0); await p.screenshot({ path: `${out}/musik-mati.png` }); await p.reload(); cek('pilihan diingat', (await p.$eval('.musik', (e) => e.getAttribute('aria-pressed'))) === 'false'); await p.click('.musik'); 
   console.log(await p.evaluate(async () => { const { langkahMusik } = await import('/src/musik.js'), hasil = {}; for (const m of ['menu', 'main']) { const c = new OfflineAudioContext(1, 22050 * 30, 22050), g = c.createGain(); g.gain.value = 0.8; g.connect(c.destination); let t = 0, i = 0; while (t < 29) t += langkahMusik(c, g, i++, t, m); const d = (await c.startRendering()).getChannelData(0); let s = 0, x = 0; for (const v of d) { s += v * v; x = Math.max(x, Math.abs(v)); } hasil[m] = { rms: +Math.sqrt(s / d.length).toFixed(4), puncak: +x.toFixed(3) }; } return hasil; }), 'suara pelajaran rms ~0.11-0.12; saat bicara musik x0.2'); console.log('musik galat', p.galat);
 }

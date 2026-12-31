@@ -79,6 +79,7 @@ h2 { font-size: clamp(24px, 4.6vmin, 36px); font-weight: 800; line-height: 1.1; 
 .goyang { animation: goyang .35s; }
 
 .musik svg { width: 30px; } .beranda .musik { left: calc(max(16px, env(safe-area-inset-left)) + 176px); top: auto; bottom: max(16px, env(safe-area-inset-bottom)); width: 48px; height: 48px; } #ui .musik { background: #fff; } .tirai .musik { left: auto; right: max(16px, env(safe-area-inset-right)); }
+.pasang { position: absolute; left: calc(max(16px, env(safe-area-inset-left)) + 234px); bottom: max(16px, env(safe-area-inset-bottom)); height: 48px; padding: 0 18px; font-size: 17px; } #ui .pasang { background: var(--kuning); }
 .tangan { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; } .tangan svg { position: absolute; width: 78px; left: -34px; top: -4px; filter: drop-shadow(0 5px 4px #17233f55); animation: sentuh 1s infinite; transform-origin: 34px 80px; }
 .tangan i { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; border: 6px solid var(--kuning); animation: riak 1s infinite; }
 .ortu { position: absolute; left: calc(max(16px, env(safe-area-inset-left)) + 58px); bottom: max(16px, env(safe-area-inset-bottom)); height: 48px; padding: 0 18px; font-size: 17px; }
@@ -111,6 +112,7 @@ h2 { font-size: clamp(24px, 4.6vmin, 36px); font-weight: 800; line-height: 1.1; 
 
 @media (orientation: landscape) { .kereta .kabar { top: auto; bottom: 16px; } .balon .kabar { top: auto; bottom: 16px; left: 22%; } .maju { left: max(28px, calc(env(safe-area-inset-left) + 12px)); bottom: auto; top: 88px; translate: none; flex-direction: column-reverse; padding: 10px 7px; } }
 @media (orientation: portrait) {
+  .pasang { left: auto; right: 16px; top: 192px; bottom: auto; }
   .beranda .musik { left: auto; right: 74px; top: 76px; bottom: auto; }
   .ortu { left: auto; right: 16px; top: 134px; bottom: auto; }
   .kereta .kabar { top: auto; bottom: 84px; }
